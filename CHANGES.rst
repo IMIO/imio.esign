@@ -8,6 +8,8 @@ Changelog
   of the annex container when the size of an annex changed, only the size of the session
   holding the annex is updated now.
   [gbastien]
+- Added acroform signature and seal tags validation (PARAF-503).
+  [chris-adam]
 
 1.0.6 (2026-11-26)
 ------------------

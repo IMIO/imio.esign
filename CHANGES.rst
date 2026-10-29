@@ -42,6 +42,8 @@ Changelog
   help icon as the `Signers` column of the sessions table, see `table.signers_label`
   and `table.signers_order_help_icon` (PARAF-527).
   [gbastien]
+- Fixed the settings control panel on Plone 6: TinyMCE on the `signing_users_email_content` Text field.
+  [chris-adam]
 
 
 1.0.4 (2026-11-16)

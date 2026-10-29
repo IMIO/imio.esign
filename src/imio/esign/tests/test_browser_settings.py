@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """browser/settings tests for this package."""
+from imio.esign import PLONE_VERSION
 from imio.esign.browser.settings import IImioEsignSettings
 from imio.esign.browser.settings import ImioEsignSettings
 from imio.esign.browser.settings import validate_vat_number
@@ -65,3 +66,13 @@ class TestImioEsignSettings(BaseEsignTest):
         self.assertEqual([term.value for term in form.widgets["signers_order"].terms], ["user1", "user2"])
         # the registry schema is left untouched
         self.assertIsInstance(IImioEsignSettings["signers_order"].value_type, ASCIILine)
+
+
+class TestSettingsForm(BaseEsignTest):
+
+    def test_render(self):
+        """The control panel renders, with a wysiwyg editor on the email content."""
+        html = self.portal.restrictedTraverse("@@imio_esign_settings")()
+        self.assertIn("form.widgets.signing_users_email_content", html)
+        if PLONE_VERSION >= 5:
+            self.assertIn("pat-tinymce", html)

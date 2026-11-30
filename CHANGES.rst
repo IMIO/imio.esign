@@ -4,6 +4,10 @@ Changelog
 1.0.7 (unreleased)
 ------------------
 
+- Fixed `events.on_categorized_annex_updated` that updated the size of every session
+  of the annex container when the size of an annex changed, only the size of the session
+  holding the annex is updated now.
+  [gbastien]
 - In `utils.add_files_to_session`, reuse the session used for the previous file
   if it is still a draft that may receive the file instead of calling
   `utils.discriminate_sessions` (that walks every sessions) for every file,

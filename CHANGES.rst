@@ -4,7 +4,10 @@ Changelog
 1.0.7 (unreleased)
 ------------------
 
-- Nothing changed yet.
+- Fixed `events.on_categorized_annex_updated` that updated the size of every session
+  of the annex container when the size of an annex changed, only the size of the session
+  holding the annex is updated now.
+  [gbastien]
 
 
 1.0.6 (2026-11-26)

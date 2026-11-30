@@ -1,7 +1,29 @@
 Changelog
 =========
 
-1.0.5 (unreleased)
+1.0.7 (unreleased)
+------------------
+
+- Fixed `events.on_categorized_annex_updated` that updated the size of every session
+  of the annex container when the size of an annex changed, only the size of the session
+  holding the annex is updated now.
+  [gbastien]
+
+
+1.0.6 (2026-11-26)
+------------------
+
+- Discriminators must be a tuple of strings, this is checked by `utils.check_discriminators`
+  in `add_files_to_session`, `create_session` and `discriminate_sessions` that raise a
+  `TypeError` otherwise. Discriminators are compared as sets so a string was compared as
+  a set of characters and different strings made of the same characters (like UIDs) were
+  added to the same session. `ISignable.get_discriminators` must return a tuple.
+  Added `utils.get_session_discriminators` to get discriminators stored on a session
+  as a tuple, sessions created before may store a list or a string.
+  [gbastien]
+
+
+1.0.5 (2026-11-19)
 ------------------
 
 - Added setting to enforce signers order (PARAF-527).
@@ -15,9 +37,10 @@ Changelog
   that the signing order may be different from the order of the signers
   on the document (PARAF-527).
   [gbastien]
-- Fixed `events.on_categorized_annex_updated` that updated the size of every session
-  of the annex container when the size of an annex changed, only the size of the session
-  holding the annex is updated now.
+- When the signers order is enforced, the `Signers` label of the session info
+  viewlet displayed on an element is also `Signers (signing order)` with the same
+  help icon as the `Signers` column of the sessions table, see `table.signers_label`
+  and `table.signers_order_help_icon` (PARAF-527).
   [gbastien]
 
 

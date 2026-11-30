@@ -204,7 +204,8 @@ def add_files_to_session(  # noqa C901
                 session["title"] = session["title"].replace(u"{sign_id}", session["sign_id"])
             if u"{session_id}" in session["title"]:
                 session["title"] = session["title"].replace(u"{session_id}", str(session_id))
-        if dispatch and session_is_full(session):
+        if dispatch and not session_may_receive(session, size=1, files_count=1):
+            # the session is full as it can not receive one more file or one more byte,
             # mark it draft_full, so it will never be reconsidered for any future batch
             session["state"] = "draft_full"
         session["last_update"] = datetime.now()
@@ -467,14 +468,6 @@ def session_may_receive(session, size=0, files_count=0):
     return (
         len(session.get("files", [])) + files_count <= get_esign_registry_max_session_files()
         and session.get("size", 0) + size <= get_esign_registry_max_session_size() * 1024 ** 2
-    )
-
-
-def session_is_full(session):
-    """Check if a session reached ``max_session_files`` or ``max_session_size``."""
-    return (
-        len(session.get("files", [])) >= get_esign_registry_max_session_files()
-        or session.get("size", 0) >= get_esign_registry_max_session_size() * 1024 ** 2
     )
 
 

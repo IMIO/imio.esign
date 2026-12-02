@@ -747,6 +747,15 @@ class TestAcroformErrorsViewlet(BaseEsignTest):
             self.assertEqual(len(AcroformErrorsViewlet(self.folder, self.request, None, None).errors), 1)
         self.assertFalse(mock_get_tag_ids.called)
 
+        # --- the sessions of a container are found by the annotation indexes, not by scanning all the sessions ---
+        with patch("imio.esign.browser.views.get_sessions_for") as mock_get_sessions_for:
+            self.assertEqual(len(AcroformErrorsViewlet(self.folder, self.request, None, None).errors), 1)
+        self.assertFalse(mock_get_sessions_for.called)
+        # an orphan file uid in the container index is ignored
+        get_session_annotation()["c_uids"][self.folder.UID()].append("orphan-uid")
+        self.assertEqual(len(AcroformErrorsViewlet(self.folder, self.request, None, None).errors), 1)
+        get_session_annotation()["c_uids"][self.folder.UID()].remove("orphan-uid")
+
         # --- a complete set of tags, the stored tags are updated when the annex is modified ---
         self.annex.file = pdf_file(tag(1), tag(2))
         self.assertEqual(len(AcroformErrorsViewlet(self.annex, self.request, None, None).errors), 1)

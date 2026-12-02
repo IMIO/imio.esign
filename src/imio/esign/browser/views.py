@@ -404,7 +404,10 @@ class AcroformErrorsViewlet(ViewletBase):
         if uid in annot["uids"]:  # the context is a file itself
             session_ids = [annot["uids"][uid]]
         else:                     # the context is a container
-            session_ids = list(get_sessions_for(uid).keys())
+            # the sessions of its files, by the annotation indexes, without scanning all the sessions
+            f_uids = annot["c_uids"].get(uid, [])
+            # a session id may be 0, an orphan file uid gives None
+            session_ids = sorted(set(annot["uids"].get(f_uid) for f_uid in f_uids) - {None})
         res = OrderedDict()
         for session_id in session_ids:
             if get_session_info(session_id).get("state") not in self.draft_states:

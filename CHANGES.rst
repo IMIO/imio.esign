@@ -33,6 +33,9 @@ Changelog
   [gbastien]
 - Stored the acroform tags on the file instead of the session, displayed by `@@session-annotation-info` (PARAF-503).
   [chris-adam]
+- `AcroformErrorsViewlet.errors` gets the sessions of a container from the `c_uids` and `uids`
+  annotation indexes instead of `get_sessions_for`, that scans and copies all the sessions at each view.
+  [sgeulette]
 
 1.0.6 (2026-11-26)
 ------------------

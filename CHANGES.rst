@@ -9,7 +9,6 @@ Changelog
   holding the annex is updated now.
   [gbastien]
 
-
 1.0.6 (2026-11-26)
 ------------------
 
@@ -21,7 +20,6 @@ Changelog
   Added `utils.get_session_discriminators` to get discriminators stored on a session
   as a tuple, sessions created before may store a list or a string.
   [gbastien]
-
 
 1.0.5 (2026-11-19)
 ------------------
@@ -42,7 +40,6 @@ Changelog
   help icon as the `Signers` column of the sessions table, see `table.signers_label`
   and `table.signers_order_help_icon` (PARAF-527).
   [gbastien]
-
 
 1.0.4 (2026-11-16)
 ------------------

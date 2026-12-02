@@ -3,7 +3,6 @@
 from AccessControl import Unauthorized
 from datetime import datetime
 from imio.esign.acroform import get_file_acroform_tags
-from imio.esign.acroform import get_file_fingerprint
 from imio.esign.browser.actions import RecreateSessionFormView
 from imio.esign.browser.actions import RecreateSessionView
 from imio.esign.browser.actions import RemoveFromSessionView
@@ -16,6 +15,7 @@ from imio.esign.tests.base import pdf_file
 from imio.esign.tests.base import tag
 from imio.esign.utils import add_files_to_session
 from imio.esign.utils import get_session_annotation
+from imio.helpers.utils import get_nbf_md5
 from plone import api
 from plone.app.testing import login
 from plone.app.testing import logout
@@ -297,7 +297,7 @@ class TestSessionAnnotationInfoView(BaseEsignTest):
         get_file_acroform_tags(annex)
         sections = self.view.sections()
         self.assertEqual([title for title, html in sections], [u"Session 0", u"File annotations"])
-        md5 = get_file_fingerprint(annex.file)
+        md5 = get_nbf_md5(annex.file)
         expected = u"""[
   {{
     "current_md5": "{0}",
@@ -318,7 +318,7 @@ class TestSessionAnnotationInfoView(BaseEsignTest):
         self.assertEqual(unescape(sections[1][1]), expected)
         # the file changed since its tags were stored
         annex.file = pdf_file(tag(1))
-        self.assertIn(u'"current_md5": "{}"'.format(get_file_fingerprint(annex.file)),
+        self.assertIn(u'"current_md5": "{}"'.format(get_nbf_md5(annex.file)),
                       unescape(self.view.sections()[1][1]))
         # on the portal (link of the sessions listing): the files of the displayed sessions,
         # its own annotation holds the sessions

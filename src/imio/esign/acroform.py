@@ -14,6 +14,7 @@ from imio.esign import logger
 from imio.esign.interfaces import IContextUidProvider
 from imio.esign.utils import get_session_info
 from imio.helpers.content import uuidToObject
+from imio.helpers.utils import get_nbf_md5
 from io import BytesIO
 from jsonschema import Draft4Validator
 from jsonschema import ValidationError
@@ -23,7 +24,6 @@ from zope.annotation.interfaces import IAnnotations
 from zope.component import getAdapter
 from zope.i18n import translate
 
-import hashlib
 import json
 import re
 import subprocess
@@ -203,14 +203,6 @@ def check_file(obj, nb_signers, seal=False, stored=False):
     return check_tags(tags["signers"], tags["seals"], tags["malformed"], nb_signers, seal)
 
 
-def get_file_fingerprint(nbf):
-    """Return the md5 of the data of a file field, None when there is no data."""
-    data = nbf is not None and getattr(nbf, "data", None) or None
-    if not data:
-        return None
-    return hashlib.md5(data).hexdigest()
-
-
 def get_file_acroform_tags(obj, stored=False):
     """Return the acroform tags of the file of p_obj, stored with its md5 in the annotation of p_obj,
     the file is only read again when its md5 changed.
@@ -223,7 +215,7 @@ def get_file_acroform_tags(obj, stored=False):
     if tags is not None and stored:
         return tags
     nbf = getattr(obj, "file", None)
-    md5 = get_file_fingerprint(nbf)
+    md5 = get_nbf_md5(nbf)
     if tags is not None and tags["md5"] == md5:
         return tags
     numbers, seal_count, malformed = get_tag_ids(nbf)

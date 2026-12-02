@@ -5,7 +5,6 @@ from imio.esign.acroform import check_file
 from imio.esign.acroform import extract_text
 from imio.esign.acroform import format_errors
 from imio.esign.acroform import get_file_acroform_tags
-from imio.esign.acroform import get_file_fingerprint
 from imio.esign.acroform import get_session_acroform_errors
 from imio.esign.acroform import get_tag_ids
 from imio.esign.acroform import join_errors
@@ -19,6 +18,7 @@ from imio.esign.tests.base import seal_tag
 from imio.esign.tests.base import tag
 from imio.esign.tests.base import TESTS_DIR
 from imio.esign.utils import add_files_to_session
+from imio.helpers.utils import get_nbf_md5
 from mock import patch
 from plone.namedfile.file import NamedBlobFile
 from zope.annotation.interfaces import IAnnotations
@@ -212,22 +212,12 @@ class TestAcroform(BaseEsignTest):
         self.annex.file = pdf_file(tag(1), tag(2), seal_tag(), seal_tag())
         self.assertEqual(len(get_session_acroform_errors(sealed_id)), 1)
 
-    def test_get_file_fingerprint(self):
-        """The md5 of the file data, None without data."""
-        self.annex.file = pdf_file(tag(1))
-        md5 = get_file_fingerprint(self.annex.file)
-        self.assertEqual(len(md5), 32)
-        self.assertEqual(get_file_fingerprint(pdf_file(tag(1))), md5)
-        self.assertNotEqual(get_file_fingerprint(pdf_file(tag(2))), md5)
-        self.assertIsNone(get_file_fingerprint(None))
-        self.assertIsNone(get_file_fingerprint(NamedBlobFile(data=b"", filename=u"empty.pdf")))
-
     def test_get_file_acroform_tags(self):
         """Tags are stored with the md5 of the file in its annotation, the file is only read
         again when it changed, the stored tags are trusted with stored=True."""
         self.annex.file = pdf_file(tag(1), seal_tag(), u'{{#"ID":"Signer2"#}}')
         expected = {
-            "md5": get_file_fingerprint(self.annex.file),
+            "md5": get_nbf_md5(self.annex.file),
             "signers": [1],
             "seals": 1,
             "malformed": [u'{{#"ID":"Signer2"#}}'],

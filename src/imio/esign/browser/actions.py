@@ -7,7 +7,6 @@ from html import escape
 from imio.esign import _
 from imio.esign import manage_session_perm
 from imio.esign.acroform import FILE_ANNOTATION_KEY
-from imio.esign.acroform import get_file_fingerprint
 from imio.esign.adapters import ISignable
 from imio.esign.audit import audit
 from imio.esign.browser.views import SessionFilesMixin
@@ -21,6 +20,7 @@ from imio.esign.utils import remove_context_from_session
 from imio.esign.utils import remove_files_from_session
 from imio.helpers.content import uuidToObject
 from imio.helpers.security import check_zope_admin
+from imio.helpers.utils import get_nbf_md5
 from plone import api
 from Products.CMFCore.interfaces import IFolderish
 from Products.CMFPlone.utils import safe_unicode
@@ -263,7 +263,7 @@ class SessionAnnotationInfoView(BrowserView):
             annotation = obj is not None and IAnnotations(obj, {}).get(FILE_ANNOTATION_KEY) or {}
             if "acroform_tags" in annotation:
                 nbf = getattr(aq_base(obj), "file", None)
-                files[obj.UID()] = {"uid": obj.UID(), "current_md5": get_file_fingerprint(nbf),
+                files[obj.UID()] = {"uid": obj.UID(), "current_md5": get_nbf_md5(nbf),
                                     FILE_ANNOTATION_KEY: annotation}
         if files:
             sections.append((u"File annotations", self._render_value(list(files.values()))))

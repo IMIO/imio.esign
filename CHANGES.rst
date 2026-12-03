@@ -15,6 +15,11 @@ Changelog
 - Rendered the sessions table and files list icons with `@@iconresolver` on Plone 6, that has no Font Awesome:
   the annotation info and recreate session links were invisible.
   [chris-adam]
+- Added Plone 6.2 support (Plone 4.3 still supported), dropped Plone 6.1 from the test buildouts.
+  [chris-adam]
+- Fixed on Plone 6: the signing users email content rendering, the portal from address (registry),
+  the session info icon (`site_url`) and the line breaks of the files descriptions.
+  [chris-adam]
 
 
 1.0.6 (2026-11-26)

@@ -1,8 +1,10 @@
 # -*- coding: utf-8 -*-
 
+from AccessControl import ModuleSecurityInfo
 from eea.facetednavigation.interfaces import IFacetedNavigable
 from html import escape
 from imio.esign import _
+from imio.esign import PLONE_VERSION
 from imio.esign.config import get_esign_registry_enforce_signers_order
 from imio.esign.config import get_esign_registry_max_session_files
 from imio.esign.config import get_esign_registry_max_session_size
@@ -19,6 +21,10 @@ from zope.component import getMultiAdapter
 from zope.i18n import translate
 
 import html
+
+
+# icon is used by templates rendered in restricted code (macros)
+ModuleSecurityInfo("imio.esign.browser.table").declarePublic("icon")
 
 
 class IdColumn(Column):
@@ -64,9 +70,9 @@ class StateColumn(Column):
             (item.get("state", "")), context=self.request, default=item.get("state", ""), domain="imio.esign",
         ))
         title = escape(get_state_title(item, self.request))
-        return (u"<span class='state-title state-title-{state_title_value}' title='{title}'>{state} "
-                u"<span class='far fa-question-circle' />"
-                u"</span>".format(state=state, title=title, state_title_value=item.get("state")))
+        return (u"<span class='state-title state-title-{state_title_value}' title='{title}'>{state} {icon}"
+                u"</span>".format(state=state, title=title, state_title_value=item.get("state"),
+                                  icon=icon("far fa-question-circle", "question-circle")))
 
 
 class TitleColumn(Column):
@@ -107,6 +113,17 @@ def signers_label():
     return _("Signers")
 
 
+def icon(fa_class, name, title=u"", css_class=u""):
+    """Font Awesome icon on Plone 4, icon `name` of `@@iconresolver` on Plone 6."""
+    title = safe_unicode(title)
+    # an empty title would hide the title of an enclosing tag
+    title_attr = title and u" title='{0}'".format(html.escape(title, quote=True)) or u""
+    if PLONE_VERSION < 6:
+        return u"<span class='{0} {1}'{2}></span>".format(fa_class, css_class, title_attr)
+    svg = api.portal.get().restrictedTraverse("@@iconresolver").tag(name, tag_alt=title)
+    return u"<span class='{0}'{1}>{2}</span>".format(css_class, title_attr, svg)
+
+
 def signers_order_help_icon(request):
     """When the signers order is enforced, return a help icon to display after the
     signers label explaining the signing order, an empty string otherwise."""
@@ -116,8 +133,7 @@ def signers_order_help_icon(request):
         _("Signers are listed in the enforced signing order, "
           "it may be different from the order of the signers on the document."),
         context=request)
-    return u"<span class='far fa-question-circle' title='{0}'></span>".format(
-        html.escape(safe_unicode(help_msg), quote=True))
+    return icon("far fa-question-circle", "question-circle", help_msg)
 
 
 class SignersColumn(Column):
@@ -141,14 +157,14 @@ class SignersColumn(Column):
         signers = item.get("signers") or []
         parts = []
         for s in signers:
-            icon_name = 'edit'
+            icon_name = ("edit", "pencil-square")
             css_class = "signer-not-signed"
             msgid = "status_title_not_signed"
             if s.get("status") == "signed":
                 css_class = "signer-signed"
                 msgid = "status_title_signed"
             elif s.get("status") == "refused":
-                icon_name = 'ban'
+                icon_name = ("ban", "slash-circle")
                 css_class = "signer-refused"
                 msgid = "status_title_refused"
             parts.append(
@@ -156,14 +172,11 @@ class SignersColumn(Column):
                     safe_encode(s.get("fullname", "")),
                     safe_encode(s.get("position")),
                     s.get("email"),
-                    "<span class='fa fa-%s help %s' title='%s'></span>" % (
-                        icon_name,
-                        css_class,
-                        safe_encode(html.escape(
-                            translate(
-                                msgid,
-                                domain="imio.esign",
-                                context=self.request)))),
+                    safe_encode(icon(
+                        "fa fa-" + icon_name[0],
+                        icon_name[1],
+                        translate(msgid, domain="imio.esign", context=self.request),
+                        "help " + css_class)),
                 ))
         return safe_unicode("<ol>%s</ol>" % "".join(parts))
 
@@ -200,12 +213,11 @@ class FilesColumn(Column):
         )
         label = translate(
             _(
-                "Quick look (${count} element(s), total size: ${size}) <span title='${help_title}' "
-                "class='far fa-question-circle' />",
+                "Quick look (${count} element(s), total size: ${size}) ${help_icon}",
                 mapping={
                     "count": count,
                     "size": u"<span%s>%s</span>" % (size_style, size_label),
-                    "help_title": help_title,
+                    "help_icon": icon("far fa-question-circle", "question-circle", help_title),
                 },
             ),
             context=self.request,
@@ -297,9 +309,10 @@ class ActionsColumn(Column):
             admin_buttons += u"""
             <a class="link-overlay-info" title="{recreate_title}" target="_blank"
                href="{sessions_url}/@@esign-session-recreate-form?esign_session_id={session_id}">
-                <i class="fa fa-redo" style="cursor:pointer"></i>
+                {icon}
             </a>
             """.format(
+                icon=icon("fa fa-redo", "arrow-clockwise"),
                 recreate_title=recreate_title,
                 sessions_url=sessions_url,
                 session_id=session_id,
@@ -308,9 +321,10 @@ class ActionsColumn(Column):
             admin_buttons += u"""
             <a class="link-overlay-info" href="{sessions_url}/@@session-annotation-info?session_id={session_id}"
             target="_blank">
-                <span class="fa fa-info-circle" title="Annotation info"></span>
+                {icon}
             </a>
             """.format(
+                icon=icon("fa fa-info-circle", "info-circle", u"Annotation info"),
                 sessions_url=sessions_url,
                 session_id=session_id,
             )

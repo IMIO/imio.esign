@@ -4,6 +4,7 @@ from AccessControl import Unauthorized
 from collections import OrderedDict
 from datetime import datetime
 from datetime import timedelta
+from imio.esign import PLONE_VERSION
 from imio.esign.browser.views import BaseSignersOrderViewlet
 from imio.esign.browser.views import DownloadFileView
 from imio.esign.browser.views import ExternalSessionCreateView
@@ -457,7 +458,10 @@ class TestSigningUsersCsv(BaseEsignTest):
         _clear_status_messages(self.request)
 
         # --- success ---
-        self.portal.manage_changeProperties({"email_from_address": "from@test.com"})
+        if PLONE_VERSION < 5:
+            self.portal.manage_changeProperties({"email_from_address": "from@test.com"})
+        else:
+            api.portal.set_registry_record("plone.email_from_address", "from@test.com")
         with patch("imio.esign.browser.views.send_email", return_value=(True, None)):  # real SMTP call
             self.view._send_emails()
         messages = IStatusMessage(self.request).show()
@@ -648,8 +652,8 @@ class TestItemSessionInfoViewlet(BaseEsignTest):
         html = render()
         self.assertIn(u"<label>Signers (signing order)</label>", html)
         self.assertIn(
-            u"<span class='far fa-question-circle' title='Signers are listed in the enforced signing order, "
-            u"it may be different from the order of the signers on the document.'></span>",
+            u"title='Signers are listed in the enforced signing order, "
+            u"it may be different from the order of the signers on the document.'",
             html)
 
 
@@ -721,8 +725,9 @@ class TestSessionsListingView(BaseEsignTest):
         self.assertTrue("id" in sessions[0])
         self.assertFalse("id" in get_session_annotation()['sessions'][0])
         # get_dashboard_link will raise NotImplementedError
+        # (Zope 4+ path expressions swallow it, so call render_table directly)
         with self.assertRaises(NotImplementedError):
-            view()
+            view.render_table()
 
     def test_session_files(self):
         """Test the quick look column that will call the @@esign-session-files view."""

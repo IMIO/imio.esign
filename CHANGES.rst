@@ -8,6 +8,18 @@ Changelog
   of the annex container when the size of an annex changed, only the size of the session
   holding the annex is updated now.
   [gbastien]
+- Fixed the settings control panel on Plone 6: plain textarea for `signing_users_email_content`, TinyMCE would strip its TAL.
+  [chris-adam]
+- Used pkgutil-style namespace packages, so PEP 420 packages of the same namespace are not hidden.
+  [chris-adam]
+- Rendered the sessions table and files list icons with `@@iconresolver` on Plone 6, that has no Font Awesome:
+  the annotation info and recreate session links were invisible.
+  [chris-adam]
+- Added Plone 6.2 support (Plone 4.3 still supported), dropped Plone 6.1 from the test buildouts.
+  [chris-adam]
+- Fixed on Plone 6: the signing users email content rendering, the portal from address (registry),
+  the session info icon (`site_url`) and the line breaks of the files descriptions.
+  [chris-adam]
 
 1.0.6 (2026-11-26)
 ------------------

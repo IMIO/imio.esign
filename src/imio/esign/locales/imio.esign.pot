@@ -281,7 +281,7 @@ msgid "Problem getting signers: \"${error}\")!"
 msgstr ""
 
 #: ../browser/table.py:168
-msgid "Quick look (${count} element(s), total size: ${size}) <span title='${help_title}' class='far fa-question-circle' />"
+msgid "Quick look (${count} element(s), total size: ${size}) ${help_icon}"
 msgstr ""
 
 #: ../browser/table.py:262

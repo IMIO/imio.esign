@@ -32,3 +32,4 @@ class TestSignersColumn(BaseEsignTest):
             self.assertEqual(res, u"<span class='fa fa-info-circle help' title='Info &lt;b&gt;'></span>")
         else:
             self.assertTrue(res.startswith(u"<span class='help' title='Info &lt;b&gt;'><svg"))
+        self.assertNotIn(u"title=", icon("far fa-question-circle", "question-circle").split(u">")[0])

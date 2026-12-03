@@ -282,8 +282,8 @@ msgid "Problem getting signers: \"${error}\")!"
 msgstr "Problème pour obtenir les signataires : \"${error}\" !"
 
 #: ../browser/table.py:168
-msgid "Quick look (${count} element(s), total size: ${size}) <span title='${help_title}' class='far fa-question-circle' />"
-msgstr "${count} élément(s), taille: ${size} <span title='${help_title}' class='far fa-question-circle' />"
+msgid "Quick look (${count} element(s), total size: ${size}) ${help_icon}"
+msgstr "${count} élément(s), taille: ${size} ${help_icon}"
 
 #: ../browser/table.py:262
 #: ../browser/templates/recreate_session_form.pt:11

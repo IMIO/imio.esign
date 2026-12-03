@@ -36,7 +36,7 @@
     <div style="text-align: center; margin-top: 8px;">
         <a tal:attributes="href view/get_parapheo_link" target="_blank">
             <span i18n:translate="" i18n:domain="imio.esign">Open eSign platform</span>
-            <i class="fas fa-external-link-alt"></i>
+            <span tal:replace="structure python:modules['imio.esign.browser.table'].icon('fas fa-external-link-alt', 'box-arrow-up-right')" />
         </a>
     </div>
 </metal:content-core>

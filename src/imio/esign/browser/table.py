@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 
+from AccessControl import ModuleSecurityInfo
 from eea.facetednavigation.interfaces import IFacetedNavigable
 from html import escape
 from imio.esign import _
@@ -20,6 +21,10 @@ from zope.component import getMultiAdapter
 from zope.i18n import translate
 
 import html
+
+
+# icon is used by templates rendered in restricted code (macros)
+ModuleSecurityInfo("imio.esign.browser.table").declarePublic("icon")
 
 
 class IdColumn(Column):
@@ -65,9 +70,9 @@ class StateColumn(Column):
             (item.get("state", "")), context=self.request, default=item.get("state", ""), domain="imio.esign",
         ))
         title = escape(get_state_title(item, self.request))
-        return (u"<span class='state-title state-title-{state_title_value}' title='{title}'>{state} "
-                u"<span class='far fa-question-circle' />"
-                u"</span>".format(state=state, title=title, state_title_value=item.get("state")))
+        return (u"<span class='state-title state-title-{state_title_value}' title='{title}'>{state} {icon}"
+                u"</span>".format(state=state, title=title, state_title_value=item.get("state"),
+                                  icon=icon("far fa-question-circle", "question-circle")))
 
 
 class TitleColumn(Column):
@@ -111,11 +116,12 @@ def signers_label():
 def icon(fa_class, name, title=u"", css_class=u""):
     """Font Awesome icon on Plone 4, icon `name` of `@@iconresolver` on Plone 6."""
     title = safe_unicode(title)
-    escaped = html.escape(title, quote=True)
+    # an empty title would hide the title of an enclosing tag
+    title_attr = title and u" title='{0}'".format(html.escape(title, quote=True)) or u""
     if PLONE_VERSION < 6:
-        return u"<span class='{0} {1}' title='{2}'></span>".format(fa_class, css_class, escaped)
+        return u"<span class='{0} {1}'{2}></span>".format(fa_class, css_class, title_attr)
     svg = api.portal.get().restrictedTraverse("@@iconresolver").tag(name, tag_alt=title)
-    return u"<span class='{0}' title='{1}'>{2}</span>".format(css_class, escaped, svg)
+    return u"<span class='{0}'{1}>{2}</span>".format(css_class, title_attr, svg)
 
 
 def signers_order_help_icon(request):
@@ -207,12 +213,11 @@ class FilesColumn(Column):
         )
         label = translate(
             _(
-                "Quick look (${count} element(s), total size: ${size}) <span title='${help_title}' "
-                "class='far fa-question-circle' />",
+                "Quick look (${count} element(s), total size: ${size}) ${help_icon}",
                 mapping={
                     "count": count,
                     "size": u"<span%s>%s</span>" % (size_style, size_label),
-                    "help_title": help_title,
+                    "help_icon": icon("far fa-question-circle", "question-circle", help_title),
                 },
             ),
             context=self.request,

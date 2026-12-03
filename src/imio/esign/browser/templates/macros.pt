@@ -13,7 +13,7 @@
         <span tal:attributes="class string:state-title state-title-${session/state};
                               title python:view.get_state_title(session)">
           <tal:block content="python:session['state']" i18n:translate="">draft</tal:block>
-          <span class='far fa-question-circle' />
+          <span tal:replace="structure python:modules['imio.esign.browser.table'].icon('far fa-question-circle', 'question-circle')" />
         </span>
     </td>
 </tr>

@@ -43,6 +43,8 @@ Changelog
 - Added `AcroformErrorsViewlet.file_url`, the url of the link to a file in error, to be overridden
   (by default the file view, None to display only the file title).
   [sgeulette]
+- Acroform tags all or nothing, a tag unclosed or wrapped over lines is malformed (PARAF-503).
+  [chris-adam]
 
 1.0.6 (2026-11-26)
 ------------------

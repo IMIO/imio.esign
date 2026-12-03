@@ -2,6 +2,7 @@
 """acroform tests for this package."""
 from collections import OrderedDict
 from imio.esign.acroform import check_file
+from imio.esign.acroform import check_tags
 from imio.esign.acroform import extract_text
 from imio.esign.acroform import format_errors
 from imio.esign.acroform import get_file_acroform_tags
@@ -19,11 +20,13 @@ from imio.esign.tests.base import tag
 from imio.esign.tests.base import TESTS_DIR
 from imio.esign.utils import add_files_to_session
 from imio.helpers.utils import get_nbf_md5
+from io import BytesIO
 from mock import patch
 from plone.namedfile.file import NamedBlobFile
 from zope.annotation.interfaces import IAnnotations
 
 import os
+import zipfile
 
 
 class TestAcroform(BaseEsignTest):
@@ -39,24 +42,37 @@ class TestAcroform(BaseEsignTest):
         ]
 
     def test_extract_text(self):
-        """pdf and odt are read, whitespace is dropped, unreadable files give u""."""
+        """pdf, odt and docx are read with their line breaks, unreadable files give u""."""
         # --- pdf ---
-        self.assertEqual(extract_text(pdf_file(u"hello world")), u"helloworld")
-        self.assertEqual(extract_text(pdf_file(tag(1), u"text")), u'{{#"ID":"Signer1","Size":{"Height":"70","Width":"200"}#}}text')
+        self.assertIn(u"hello world\n", extract_text(pdf_file(u"hello world")))
+        # pdftotext may add blank lines and a form feed
+        lines = [line for line in extract_text(pdf_file(tag(1), u"text")).splitlines() if line.strip()]
+        self.assertEqual(lines, [tag(1), u"text"])
 
-        # --- odt ---
-        self.assertEqual(extract_text(odt_file(u"hello world")), u"helloworld")
-        self.assertEqual(extract_text(odt_file(tag(2))), u'{{#"ID":"Signer2","Size":{"Height":"70","Width":"200"}#}}')
+        # --- odt: a paragraph is a line, the spans are dropped ---
+        self.assertEqual(extract_text(odt_file(u"hello world")), u"hello world\n")
+        self.assertEqual(extract_text(odt_file(tag(2), u'te<text:span text:style-name="T1">xt</text:span>')),
+                         tag(2) + u"\ntext\n")
+
+        # --- docx: a paragraph is a line, the runs are dropped ---
+        buf = BytesIO()
+        zip_file = zipfile.ZipFile(buf, "w")
+        zip_file.writestr("word/document.xml", "<w:body><w:p><w:r><w:t>hello</w:t></w:r><w:r><w:t> world</w:t></w:r>"
+                                               "<w:r><w:br/><w:t>text</w:t></w:r></w:p></w:body>")
+        zip_file.close()
+        docx = NamedBlobFile(data=buf.getvalue(), filename=u"file.docx",
+                             contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+        self.assertEqual(extract_text(docx), u"hello world\ntext\n")
 
         # --- the quotes stored as xml entities, as appy/POD writes them ---
         escaped = odt_file(tag(1).replace(u'"', u"&quot;"), u"l&apos;essai")
-        self.assertEqual(extract_text(escaped), u'{{#"ID":"Signer1","Size":{"Height":"70","Width":"200"}#}}l\'essai')
+        self.assertEqual(extract_text(escaped), tag(1) + u"\nl'essai\n")
         self.assertEqual(get_tag_ids(escaped), ([1], 0, []))
 
         # --- a real pdf produced by LibreOffice: its embedded fonts defeat PyPDF2 ---
         with open(os.path.join(TESTS_DIR, "signer_tags.pdf"), "rb") as fh:
             real_pdf = NamedBlobFile(data=fh.read(), filename=u"signer_tags.pdf", contentType="application/pdf")
-        self.assertIn(tag(1) + tag(2), extract_text(real_pdf))
+        self.assertIn(tag(1) + u"\n" + tag(2), extract_text(real_pdf))
         self.assertEqual(get_tag_ids(real_pdf), ([1, 2], 0, []))
 
         # --- unreadable: no file, no data, unsupported type, corrupt data ---
@@ -86,6 +102,17 @@ class TestAcroform(BaseEsignTest):
         # --- a brace after the closing #}} is plain text, not part of the tag ---
         self.assertEqual(get_tag_ids(odt_file(tag(1) + u"}")), ([1], 0, []))
 
+        # --- an opening marker out of a complete tag is malformed, not plain text ---
+        unclosed = u'{{#"ID":"Signer1","Size":{"Height":"70","Width":"200"}#}'
+        self.assertEqual(get_tag_ids(pdf_file(unclosed)), ([], 0, [unclosed]))
+        self.assertEqual(get_tag_ids(odt_file(tag(2), unclosed, u"text")), ([2], 0, [unclosed]))
+        self.assertEqual(get_tag_ids(odt_file(u'{{#"ID":"Signer1"}}text')), ([], 0, [u'{{#"ID":"Signer1"}}']))
+
+        # --- a tag wrapped over lines is malformed, its first line is listed ---
+        wrapped = (u'{{#"ID":"Signer1","Size":{"Height":"70",', u'"Width":"200"}#}}')
+        self.assertEqual(get_tag_ids(pdf_file(*wrapped)), ([], 0, [wrapped[0]]))
+        self.assertEqual(get_tag_ids(odt_file(*wrapped)), ([], 0, [wrapped[0]]))
+
         # --- malformed tags are listed apart, the valid ones are still read ---
         for malformed in (
             u'{{#"ID":"Signer1","Size"{"Height":"70","Width":"200"}#}}',  # not json
@@ -99,6 +126,7 @@ class TestAcroform(BaseEsignTest):
             u'{{#"ID":"Signer1","Size":{"Height":70,"Width":"200"}#}}',
             u'{{#"ID":"Signer1","Size":{"Height":"7O","Width":"200"}#}}',
             u'{{#"ID":"Signer1","Size":"70x200"#}}',
+            u'{{#"ID":"Signer 1","Size":{"Height":"70","Width":"200"}#}}',
         ):
             self.assertEqual(get_tag_ids(odt_file(malformed, tag(2))), ([2], 0, [malformed]))
 
@@ -135,6 +163,11 @@ class TestAcroform(BaseEsignTest):
         self.assertEqual(len(errors), 1)
         self.assertEqual(errors[0].mapping, {"nb": 1, "count": 0})
 
+        # --- all or nothing: another tag, like the seal one, requires every signer tag ---
+        errors = validate_signer_numbers([], 2, tagged=True)
+        self.assertEqual([error.mapping for error in errors], [{"nb": 1}, {"nb": 2}])
+        self.assertEqual(validate_signer_numbers([], 0, tagged=True), [])
+
     def test_validate_seal_count(self):
         """No seal tag is valid; one is valid with a seal; more than one and no seal are errors."""
         # --- no seal tag at all is always valid ---
@@ -159,6 +192,21 @@ class TestAcroform(BaseEsignTest):
         errors = validate_seal_count(2, False)
         self.assertEqual(len(errors), 1)
         self.assertIn(u"no seal is defined", errors[0])
+
+        # --- all or nothing: another tag, like a signer one, requires the seal tag of a defined seal ---
+        self.assertEqual(validate_seal_count(0, True, tagged=True), [u"The seal tag is missing."])
+        self.assertEqual(validate_seal_count(0, False, tagged=True), [])
+
+    def test_check_tags(self):
+        """All or nothing: one tag requires every signer tag and the seal one, unused signer tags do not count."""
+        # --- a seal tag alone, 2 signers ---
+        self.assertEqual(len(check_tags([], 1, [], 2, seal=True)), 2)
+        # --- signer tags without the seal tag of a defined seal ---
+        self.assertEqual(check_tags([1, 2], 0, [], 2, seal=True), [u"The seal tag is missing."])
+        # --- signer tags unused (no acroform): the seal tag is not required ---
+        self.assertEqual(check_tags([1, 2], 0, [], None, seal=True), [])
+        # --- no tag at all ---
+        self.assertEqual(check_tags([], 0, [], 2, seal=True), [])
 
     def test_check_file(self):
         """The errors of the file field of a content object."""

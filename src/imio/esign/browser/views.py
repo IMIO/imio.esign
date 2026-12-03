@@ -6,6 +6,7 @@ from datetime import datetime
 from datetime import timedelta
 from imio.esign import _
 from imio.esign import manage_session_perm
+from imio.esign import PLONE_VERSION
 from imio.esign.audit import audit
 from imio.esign.browser.table import external_session_link
 from imio.esign.browser.table import SessionsTable
@@ -37,12 +38,12 @@ from Products.CMFPlone.utils import base_hasattr
 from Products.CMFPlone.utils import safe_unicode
 from Products.Five import BrowserView
 from Products.PageTemplates.Expressions import SecureModuleImporter
+from Products.PageTemplates.PageTemplate import PageTemplate
 from zope.browserpage.viewpagetemplatefile import ViewPageTemplateFile
 from zope.cachedescriptors.property import CachedProperty
 from zope.component import getMultiAdapter
 from zope.i18n import translate
 from zope.interface import implementer
-from zope.pagetemplate.pagetemplate import PageTemplate
 from zope.publisher.interfaces import IPublishTraverse
 
 import csv
@@ -112,7 +113,8 @@ class SessionFilesMixin(object):
         return files
 
     def _get_file_link_descr(self, ctx, obj):
-        descr = obj.Description().strip()
+        # Description() has no line breaks on Plone 5.2+
+        descr = (obj.description or u"").strip()
         if descr:
             # description is plain text
             descr = html.escape(descr)
@@ -626,7 +628,10 @@ class SigningUsersCsv(BrowserView):
         all_users_data, _duplicates = self.get_users_data()
         selected_users = [u for u in all_users_data if u["userid"] in selected_userids]
 
-        portal_email = api.portal.get().getProperty("email_from_address")
+        if PLONE_VERSION < 5:
+            portal_email = api.portal.get().getProperty("email_from_address")
+        else:
+            portal_email = api.portal.get_registry_record("plone.email_from_address", default=None)
         if not portal_email:
             api.portal.show_message(_("Portal from email is not configured."), request=self.request, type="error")
             return self.request.RESPONSE.redirect(self.context.absolute_url() + "/@@mail-controlpanel")
@@ -703,9 +708,8 @@ class SigningUsersCsv(BrowserView):
         pt = PageTemplate()
         pt.pt_source_file = lambda: "none"
         pt.write(template)
-        namespace = pt.pt_getContext()
-        namespace.update(
-            {
+        return pt.pt_render(
+            extra_context={
                 "request": self.request,
                 "view": self,
                 "context": self.context,
@@ -714,7 +718,6 @@ class SigningUsersCsv(BrowserView):
                 "modules": SecureModuleImporter,
             }
         )
-        return pt.pt_render(namespace)
 
 
 class EsignMacros(BrowserView):

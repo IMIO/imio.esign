@@ -648,8 +648,8 @@ class TestItemSessionInfoViewlet(BaseEsignTest):
         html = render()
         self.assertIn(u"<label>Signers (signing order)</label>", html)
         self.assertIn(
-            u"<span class='far fa-question-circle' title='Signers are listed in the enforced signing order, "
-            u"it may be different from the order of the signers on the document.'></span>",
+            u"title='Signers are listed in the enforced signing order, "
+            u"it may be different from the order of the signers on the document.'",
             html)
 
 

@@ -3,6 +3,7 @@
 from eea.facetednavigation.interfaces import IFacetedNavigable
 from html import escape
 from imio.esign import _
+from imio.esign import PLONE_VERSION
 from imio.esign.config import get_esign_registry_enforce_signers_order
 from imio.esign.config import get_esign_registry_max_session_files
 from imio.esign.config import get_esign_registry_max_session_size
@@ -107,6 +108,16 @@ def signers_label():
     return _("Signers")
 
 
+def icon(fa_class, name, title=u"", css_class=u""):
+    """Font Awesome icon on Plone 4, icon `name` of `@@iconresolver` on Plone 6."""
+    title = safe_unicode(title)
+    escaped = html.escape(title, quote=True)
+    if PLONE_VERSION < 6:
+        return u"<span class='{0} {1}' title='{2}'></span>".format(fa_class, css_class, escaped)
+    svg = api.portal.get().restrictedTraverse("@@iconresolver").tag(name, tag_alt=title)
+    return u"<span class='{0}' title='{1}'>{2}</span>".format(css_class, escaped, svg)
+
+
 def signers_order_help_icon(request):
     """When the signers order is enforced, return a help icon to display after the
     signers label explaining the signing order, an empty string otherwise."""
@@ -116,8 +127,7 @@ def signers_order_help_icon(request):
         _("Signers are listed in the enforced signing order, "
           "it may be different from the order of the signers on the document."),
         context=request)
-    return u"<span class='far fa-question-circle' title='{0}'></span>".format(
-        html.escape(safe_unicode(help_msg), quote=True))
+    return icon("far fa-question-circle", "question-circle", help_msg)
 
 
 class SignersColumn(Column):
@@ -141,14 +151,14 @@ class SignersColumn(Column):
         signers = item.get("signers") or []
         parts = []
         for s in signers:
-            icon_name = 'edit'
+            icon_name = ("edit", "pencil-square")
             css_class = "signer-not-signed"
             msgid = "status_title_not_signed"
             if s.get("status") == "signed":
                 css_class = "signer-signed"
                 msgid = "status_title_signed"
             elif s.get("status") == "refused":
-                icon_name = 'ban'
+                icon_name = ("ban", "slash-circle")
                 css_class = "signer-refused"
                 msgid = "status_title_refused"
             parts.append(
@@ -156,14 +166,11 @@ class SignersColumn(Column):
                     safe_encode(s.get("fullname", "")),
                     safe_encode(s.get("position")),
                     s.get("email"),
-                    "<span class='fa fa-%s help %s' title='%s'></span>" % (
-                        icon_name,
-                        css_class,
-                        safe_encode(html.escape(
-                            translate(
-                                msgid,
-                                domain="imio.esign",
-                                context=self.request)))),
+                    safe_encode(icon(
+                        "fa fa-" + icon_name[0],
+                        icon_name[1],
+                        translate(msgid, domain="imio.esign", context=self.request),
+                        "help " + css_class)),
                 ))
         return safe_unicode("<ol>%s</ol>" % "".join(parts))
 
@@ -297,9 +304,10 @@ class ActionsColumn(Column):
             admin_buttons += u"""
             <a class="link-overlay-info" title="{recreate_title}" target="_blank"
                href="{sessions_url}/@@esign-session-recreate-form?esign_session_id={session_id}">
-                <i class="fa fa-redo" style="cursor:pointer"></i>
+                {icon}
             </a>
             """.format(
+                icon=icon("fa fa-redo", "arrow-clockwise"),
                 recreate_title=recreate_title,
                 sessions_url=sessions_url,
                 session_id=session_id,
@@ -308,9 +316,10 @@ class ActionsColumn(Column):
             admin_buttons += u"""
             <a class="link-overlay-info" href="{sessions_url}/@@session-annotation-info?session_id={session_id}"
             target="_blank">
-                <span class="fa fa-info-circle" title="Annotation info"></span>
+                {icon}
             </a>
             """.format(
+                icon=icon("fa fa-info-circle", "info-circle", u"Annotation info"),
                 sessions_url=sessions_url,
                 session_id=session_id,
             )

@@ -8,6 +8,13 @@ Changelog
   of the annex container when the size of an annex changed, only the size of the session
   holding the annex is updated now.
   [gbastien]
+- Fixed the settings control panel on Plone 6: plain textarea for `signing_users_email_content`, TinyMCE would strip its TAL.
+  [chris-adam]
+- Used pkgutil-style namespace packages, so PEP 420 packages of the same namespace are not hidden.
+  [chris-adam]
+- Rendered the sessions table and files list icons with `@@iconresolver` on Plone 6, that has no Font Awesome:
+  the annotation info and recreate session links were invisible.
+  [chris-adam]
 
 
 1.0.6 (2026-11-26)
@@ -42,10 +49,6 @@ Changelog
   help icon as the `Signers` column of the sessions table, see `table.signers_label`
   and `table.signers_order_help_icon` (PARAF-527).
   [gbastien]
-- Fixed the settings control panel on Plone 6: plain textarea for `signing_users_email_content`, TinyMCE would strip its TAL.
-  [chris-adam]
-- Used pkgutil-style namespace packages, so PEP 420 packages of the same namespace are not hidden.
-  [chris-adam]
 
 
 1.0.4 (2026-11-16)

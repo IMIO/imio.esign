@@ -8,9 +8,13 @@
       <strong i18n:translate="">Wrong signature or seal tags</strong>
       <ul>
         <li tal:repeat="item python: view.errors.values()"><tal:errors
-            replace="python: view.join_errors(item[1])">error messages</tal:errors>: <a
-            tal:attributes="href python: item[0].absolute_url()"
-            tal:content="python: item[0].Title()">file title</a></li>
+            replace="python: view.join_errors(item[1])">error messages</tal:errors>: « <tal:file
+            define="url python: view.file_url(item[0])"><a
+            tal:condition="url"
+            tal:attributes="href url"
+            tal:content="python: item[0].Title()">file title</a><tal:title
+            condition="not: url"
+            replace="python: item[0].Title()">file title</tal:title></tal:file> »</li>
       </ul>
       <strong i18n:translate="">The session can not be created in Parapheo as long as these errors are not fixed.</strong>
     </metal:errors>

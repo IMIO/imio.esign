@@ -40,6 +40,9 @@ Changelog
   when enabled, the acroform tags of an annex generated from a template are also displayed
   when it is added, set to sign or modified.
   [sgeulette]
+- Added `AcroformErrorsViewlet.file_url`, the url of the link to a file in error, to be overridden
+  (by default the file view, None to display only the file title).
+  [sgeulette]
 
 1.0.6 (2026-11-26)
 ------------------

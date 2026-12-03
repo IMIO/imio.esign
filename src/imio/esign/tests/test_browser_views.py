@@ -790,11 +790,28 @@ class TestAcroformErrorsViewlet(BaseEsignTest):
             self.assertIn(u"<strong>Wrong signature or seal tags</strong>", html)
             # "error message: link to the file", like the errors displayed when the session is sent
             self.assertIn(
-                u'<li>The signature tag of Signer2 is missing: <a href="{}">{}</a></li>'.format(
+                u'<li>The signature tag of Signer2 is missing: \xab <a href="{}/view">{}</a> \xbb</li>'.format(
                     self.annex.absolute_url(), self.annex.Title()),
                 html)
             self.assertIn(
                 u"<strong>The session can not be created in Parapheo as long as these errors are not fixed.</strong>", html)
+
+        # --- the url of the link can be overridden ---
+        class EditLinkViewlet(AcroformErrorsViewlet):
+            def file_url(self, obj):
+                return obj.absolute_url() + "/edit"
+
+        html = EditLinkViewlet(self.annex, self.request, None, None).render()
+        self.assertIn(u'<a href="{}/edit">'.format(self.annex.absolute_url()), html)
+
+        # --- without url, only the file title is displayed ---
+        class NoLinkViewlet(AcroformErrorsViewlet):
+            def file_url(self, obj):
+                return None
+
+        html = NoLinkViewlet(self.annex, self.request, None, None).render()
+        self.assertIn(u"<li>The signature tag of Signer2 is missing: \xab {} \xbb</li>".format(self.annex.Title()), html)
+        self.assertNotIn(u"<a ", html)
 
     def test_may_view_session_info(self):
         """Errors are only available when the session info viewlet is available on the container."""

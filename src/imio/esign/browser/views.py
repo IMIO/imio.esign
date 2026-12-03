@@ -428,6 +428,11 @@ class AcroformErrorsViewlet(ViewletBase):
         to the file, like the errors displayed when the session is sent."""
         return join_errors(messages)
 
+    def file_url(self, obj):
+        """Url of the link to a file in error: its view, not a download of the file.
+        To be overridden, by example to edit the file directly, or None to display only the file title."""
+        return obj.absolute_url() + "/view"
+
     def render(self):
         if not self.available():
             return ""

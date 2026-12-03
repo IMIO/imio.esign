@@ -231,7 +231,8 @@ def get_file_acroform_tags(obj, stored=False):
 
 
 def get_session_acroform_errors(session_id, stored=False):
-    """Return the acroform tag errors of the files of a session, checked against its signers.
+    """Return the acroform tag errors of the files of a session, checked against its signers
+    when the session uses acroform, malformed and seal tags are always checked.
 
     :param session_id: internal session id
     :param stored: trust the acroform tags stored on the files, see get_file_acroform_tags
@@ -242,7 +243,9 @@ def get_session_acroform_errors(session_id, stored=False):
     session = get_session_info(session_id)
     if not session:
         return res
-    nb_signers = len(session.get("signers", []))
+    # the signatures are placed on the signer tags only when the session uses acroform
+    # (signData.acroform), the seal always uses acroform (sealData.acroform)
+    nb_signers = len(session.get("signers", [])) if session.get("acroform", True) else None
     seal = session.get("seal", False)
     for file_info in session["files"]:
         obj = uuidToObject(uuid=file_info["uid"], unrestricted=True)

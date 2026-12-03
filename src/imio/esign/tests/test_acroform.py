@@ -212,6 +212,15 @@ class TestAcroform(BaseEsignTest):
         self.annex.file = pdf_file(tag(1), tag(2), seal_tag(), seal_tag())
         self.assertEqual(len(get_session_acroform_errors(sealed_id)), 1)
 
+        # --- without acroform the signer tags are not checked, malformed and seal tags still are ---
+        no_acroform_id, _no_acroform = add_files_to_session(self.signers, (self.annex.UID(),), acroform=False)[-1]
+        self.annex.file = pdf_file(tag(1))
+        self.assertEqual(get_session_acroform_errors(no_acroform_id), OrderedDict())
+        self.annex.file = pdf_file(tag(1), seal_tag())
+        self.assertEqual(len(get_session_acroform_errors(no_acroform_id)), 1)  # this session has no seal
+        self.annex.file = pdf_file(tag(1), u'{{#"ID":"Signer2"#}}')
+        self.assertEqual(len(get_session_acroform_errors(no_acroform_id)), 1)  # malformed tag
+
     def test_get_file_acroform_tags(self):
         """Tags are stored with the md5 of the file in its annotation, the file is only read
         again when it changed, the stored tags are trusted with stored=True."""

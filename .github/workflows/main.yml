@@ -11,22 +11,24 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - python: 2.7.18
             plone: 4.3
-#          - python: 3.13.1
-#            plone: "6.1"
+            os: ubuntu-24.04
+          - python: 3.13.1
+            plone: "6.2"
+            os: ubuntu-26.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libjpeg8-dev libbz2-dev liblzma-dev
+          sudo apt-get install -y libjpeg-dev libbz2-dev liblzma-dev
       - name: Set up pyenv and Python
         uses: "gabrielfalcao/pyenv-action@v18"
         with:

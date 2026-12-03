@@ -5,6 +5,7 @@ from collective.iconifiedcategory.utils import calculate_category_id
 from imio.esign.acroform import get_tag_ids
 from imio.esign.config import get_esign_registry_check_annexes_tags_outside_session
 from imio.esign.config import set_esign_registry_check_annexes_tags_outside_session
+from imio.esign.config import set_esign_registry_check_generated_annexes_tags
 from imio.esign.tests.base import BaseEsignTest
 from imio.esign.tests.base import pdf_file
 from imio.esign.tests.base import seal_tag
@@ -273,6 +274,15 @@ class TestEvents(BaseEsignTest):
         # conv_from_uid set to None (convert_and_save_file without from_uid) is not considered
         self._add_annex("annex-converted-no-uid", pdf_file(tag(1)), conv_from_uid=None)
         self.assertEqual(len(IStatusMessage(self.request).show()), 1)
+
+        # --- with the check_generated_annexes_tags setting, the tags of a generated file are displayed ---
+        set_esign_registry_check_generated_annexes_tags(True)
+        with patch("imio.esign.events._is_generated_from_template") as mock_is_generated:
+            self._add_annex("annex-converted-checked", pdf_file(tag(1)), conv_from_uid="some-uid")
+        self.assertFalse(mock_is_generated.called)
+        messages = IStatusMessage(self.request).show()
+        self.assertEqual(len(messages), 1)
+        self.assertIn(u"Signer1", messages[0].message)
 
     def test_on_categorized_annex_updated(self):
         """Renaming an annex keeps its session filename unique, without conflicting with itself."""

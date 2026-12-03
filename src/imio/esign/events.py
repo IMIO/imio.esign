@@ -8,6 +8,7 @@ from imio.esign.acroform import FILE_ANNOTATION_KEY
 from imio.esign.acroform import get_file_acroform_tags
 from imio.esign.adapters import ISignable
 from imio.esign.config import get_esign_registry_check_annexes_tags_outside_session
+from imio.esign.config import get_esign_registry_check_generated_annexes_tags
 from imio.esign.utils import get_file_info
 from imio.esign.utils import get_session_annotation
 from imio.esign.utils import get_sessions_for
@@ -148,11 +149,11 @@ def on_annex_modified(annex, event):
 def _show_acroform_tags(annex):
     """Tell the user which acroform tags the file of p_annex holds.
 
-    Malformed tags are warned about. Nothing is shown when the file was generated from a template,
-    nor for an annex that is not in a session when the check_annexes_tags_outside_session setting is
+    Malformed tags are warned about. Nothing is shown when the file was generated from a template
+    (unless the check_generated_annexes_tags setting is enabled), nor for an annex that is not in a session when the check_annexes_tags_outside_session setting is
     disabled (a lot of annexes to sign added at once). Annexes that are in a session are always checked.
     """
-    if _is_generated_from_template(annex):
+    if not get_esign_registry_check_generated_annexes_tags() and _is_generated_from_template(annex):
         return
     if not get_esign_registry_check_annexes_tags_outside_session() and \
             annex.UID() not in get_session_annotation()["uids"]:

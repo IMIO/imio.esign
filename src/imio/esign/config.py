@@ -61,6 +61,12 @@ def get_esign_registry_check_annexes_tags_outside_session(default=True):
     return default if value is None else value
 
 
+def get_esign_registry_check_generated_annexes_tags(default=False):
+    value = api.portal.get_registry_record("imio.esign.check_generated_annexes_tags", default=default)
+    # record not registered yet (upgrade step not applied) or None
+    return default if value is None else value
+
+
 def get_esign_registry_signers_order(default=()):
     return api.portal.get_registry_record("imio.esign.signers_order", default=default) or default
 
@@ -115,6 +121,10 @@ def set_esign_registry_enforce_signers_order(value):
 
 def set_esign_registry_check_annexes_tags_outside_session(value):
     api.portal.set_registry_record("imio.esign.check_annexes_tags_outside_session", value)
+
+
+def set_esign_registry_check_generated_annexes_tags(value):
+    api.portal.set_registry_record("imio.esign.check_generated_annexes_tags", value)
 
 
 def set_esign_registry_signers_order(value):

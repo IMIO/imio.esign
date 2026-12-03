@@ -156,6 +156,17 @@ class IImioEsignSettings(Interface):
         required=False,
     )
 
+    check_generated_annexes_tags = schema.Bool(
+        title=_("Check the signature and seal tags of annexes generated from a template?"),
+        description=_(
+            "If unchecked, the signature and seal tags of an annex generated from a template, or converted "
+            "from another file, are not displayed when it is added, set to sign or modified: "
+            "its tags come from the template."
+        ),
+        default=False,
+        required=False,
+    )
+
 
 @implementer(IVocabularyFactory)
 class SignersVocabulary(object):

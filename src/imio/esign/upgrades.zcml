@@ -45,7 +45,7 @@
       destination="1004"
       >
     <genericsetup:upgradeDepends
-        title="Apply registry for check annexes tags outside session field"
+        title="Apply registry for check annexes tags outside session and check generated annexes tags fields"
         description=""
         import_steps="plone.app.registry"
         />

@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2026-12-02 11:53+0000\n"
+"POT-Creation-Date: 2026-12-03 10:15+0000\n"
 "PO-Revision-Date: 2016-02-22 15:20+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -16,19 +16,19 @@ msgstr ""
 "Language: fr\n"
 "X-Generator: Poedit 1.8.4\n"
 
-#: ../utils.py:719
+#: ../utils.py:716
 msgid "${fullname} refused the session with comment: \"${reason}\""
 msgstr "${fullname} a refusé la session avec le commentaire : \"${reason}\""
 
-#: ../utils.py:724
+#: ../utils.py:721
 msgid "${fullname} refused the session without comment"
 msgstr "${fullname} a refusé la session sans commentaire"
 
-#: ../browser/views.py:463
+#: ../browser/views.py:466
 msgid "A file identifier must be passed in the url !"
 msgstr "Un identifiant de fichier doit être inclus dans l'URL !"
 
-#: ../events.py:177
+#: ../events.py:167
 msgid "Acroform tags detected in '${title}': ${tags}"
 msgstr "Balises acroform détectées dans '${title}' : ${tags}"
 
@@ -49,9 +49,13 @@ msgstr "Avant d'envoyer les emails, assurez-vous que tous les utilisateurs séle
 msgid "Cancel"
 msgstr "Annuler"
 
-#: ../browser/actions.py:287
+#: ../browser/actions.py:308
 msgid "Cannot recreate a draft session!"
 msgstr "On ne peut pas recréer une session en création !"
+
+#: ../browser/settings.py:160
+msgid "Check the signature and seal tags of annexes generated from a template?"
+msgstr "Vérifier aussi les balises de signature et de sceau des annexes générées depuis un modèle ?"
 
 #: ../browser/settings.py:147
 msgid "Check the signature and seal tags of annexes to sign that are not in a session yet?"
@@ -77,7 +81,7 @@ msgstr "Effacer la session"
 msgid "Deselect All"
 msgstr "Désélectionner tout"
 
-#: ../browser/actions.py:115
+#: ../browser/actions.py:119
 msgid "Element removed from session!"
 msgstr "Élément retiré de la session !"
 
@@ -86,7 +90,7 @@ msgstr "Élément retiré de la session !"
 msgid "Email"
 msgstr "E-mail"
 
-#: ../browser/views.py:732
+#: ../browser/views.py:735
 msgid "Email content is not configured in the settings."
 msgstr "Le modèle d'email n'est pas configuré dans les paramètres."
 
@@ -106,7 +110,7 @@ msgstr "Email du compte du fournisseur eidas contenant l'image du sceau."
 msgid "Email:"
 msgstr "Email:"
 
-#: ../browser/views.py:792
+#: ../browser/views.py:795
 msgid "Emails sent successfully to ${count} users."
 msgstr "Emails envoyés avec succès à ${count} utilisateurs."
 
@@ -130,11 +134,11 @@ msgstr "Session externe envoyée avec succès !"
 msgid "External watchers emails"
 msgstr "Liste d'emails d'observateurs externes"
 
-#: ../browser/views.py:779
+#: ../browser/views.py:782
 msgid "Failed to send email to ${userid}."
 msgstr "Échec de l'envoi de l'email pour ${userid}."
 
-#: ../browser/views.py:799
+#: ../browser/views.py:802
 msgid "Failed to send emails to ${count} users."
 msgstr "Échec de l'envoi des emails pour ${count} utilisateurs."
 
@@ -166,7 +170,11 @@ msgstr "Si coché, les signataires doivent signer l'un après l'autre, selon l'o
 msgid "If checked, when an annex to sign that is not in a session yet is added, set to sign or modified, its file is read and the signature and seal tags found are displayed. Reading the files may slow down adding a lot of annexes to sign at once, uncheck it in this case. This does not disable the checks of the annexes that are in a session: their wrong tags are still displayed on the annex and on its container and a session with wrong tags can not be sent."
 msgstr "Si coché, lorsqu'une annexe à signer qui n'est pas encore dans une session est ajoutée, mise à signer ou modifiée, son fichier est lu et les balises de signature et de sceau trouvées sont affichées. La lecture des fichiers peut ralentir l'ajout de nombreuses annexes à signer en une fois, décochez-le dans ce cas. Cela ne désactive pas les vérifications des annexes qui sont dans une session : leurs balises incorrectes sont toujours affichées sur l'annexe et sur son conteneur et une session avec des balises incorrectes ne peut pas être envoyée."
 
-#: ../browser/settings.py:171
+#: ../browser/settings.py:161
+msgid "If unchecked, the signature and seal tags of an annex generated from a template, or converted from another file, are not displayed when it is added, set to sign or modified: its tags come from the template."
+msgstr "Si décoché, les balises de signature et de sceau d'une annexe générée depuis un modèle ne sont pas affichées lorsqu'elle est ajoutée, mise à signer ou modifiée : ses balises proviennent du modèle."
+
+#: ../browser/settings.py:182
 #: ../profiles/default/controlpanel.xml
 msgid "Imio Esign Settings"
 msgstr "Configuration du module de signature externe"
@@ -183,7 +191,7 @@ msgstr "Installs the imio.esign add-on."
 msgid "Invalid VAT number: checksum verification failed"
 msgstr "Numéro de TVA invalide : échec de la vérification de la somme de contrôle"
 
-#: ../browser/actions.py:281
+#: ../browser/actions.py:302
 msgid "Invalid session ID!"
 msgstr "Identifiant de session invalide !"
 
@@ -204,7 +212,7 @@ msgstr "Dernière mise à jour"
 msgid "List of electronic signing sessions"
 msgstr "Paraphéo: Liste des sessions de signatures électroniques"
 
-#: ../events.py:183
+#: ../events.py:173
 msgid "Malformed acroform tags in '${title}': ${tags}"
 msgstr "Balises acroform mal formées dans '${title}' : ${tags}"
 
@@ -228,7 +236,7 @@ msgstr "Si la taille totale des fichiers à signer dépasse cette limite, une no
 msgid "Multiple values must be separated by a comma."
 msgstr "Les valeurs multiples doivent être séparées par une virgule."
 
-#: ../browser/actions.py:377
+#: ../browser/actions.py:398
 msgid "New session ${nid} created from session ${oid}"
 msgstr "Une nouvelle session ${nid} a été créée à partir de la ${oid}"
 
@@ -236,7 +244,7 @@ msgstr "Une nouvelle session ${nid} a été créée à partir de la ${oid}"
 msgid "No"
 msgstr "Non"
 
-#: ../browser/actions.py:346
+#: ../browser/actions.py:367
 msgid "No file selected!"
 msgstr "Aucun fichier sélectionné !"
 
@@ -256,16 +264,16 @@ msgstr "Aucun code de sceau défini dans la configuration ! La session ${id} n'a
 msgid "No seal email defined in configuration ! Session ${id} not sent."
 msgstr "Aucun email de sceau défini dans la configuration ! La session ${id} n'a pas été envoyée."
 
-#: ../browser/actions.py:279
+#: ../browser/actions.py:300
 #: ../browser/views.py:162
 msgid "No session ID provided!"
 msgstr "Aucun identifiant de session fourni !"
 
-#: ../browser/views.py:687
+#: ../browser/views.py:690
 msgid "No users selected for CSV download."
 msgstr "Aucun utilisateur sélectionné pour le téléchargement du CSV."
 
-#: ../browser/views.py:726
+#: ../browser/views.py:729
 msgid "No users selected for email sending."
 msgstr "Aucun utilisateur sélectionné pour l'envoi d'emails."
 
@@ -281,11 +289,11 @@ msgstr "Ordre dans lequel les signataires signent, le premier en premier. Les si
 msgid "Parapheo url"
 msgstr "Url de Paraphéo"
 
-#: ../browser/actions.py:412
+#: ../browser/actions.py:433
 msgid "Please select at least one file."
 msgstr "Veuillez sélectionner au moins 1 fichier."
 
-#: ../browser/views.py:741
+#: ../browser/views.py:744
 msgid "Portal from email is not configured."
 msgstr "L'adresse d'expéditeur du site n'est pas configurée"
 
@@ -293,7 +301,7 @@ msgstr "L'adresse d'expéditeur du site n'est pas configurée"
 msgid "Position"
 msgstr "Fonction"
 
-#: ../browser/actions.py:79
+#: ../browser/actions.py:83
 msgid "Problem getting signers: \"${error}\")!"
 msgstr "Problème pour obtenir les signataires : \"${error}\" !"
 
@@ -355,7 +363,7 @@ msgstr "Sélectionnés:"
 msgid "Send Emails"
 msgstr "Envoyer des emails"
 
-#: ../utils.py:229
+#: ../utils.py:226
 msgid "Session ${id}"
 msgstr "Session ${id}"
 
@@ -379,7 +387,7 @@ msgstr "Session effacée avec succès !"
 msgid "Session information (${icon_url} Parapheo)"
 msgstr "Session de signature électronique (${icon_url} Paraphéo)"
 
-#: ../browser/actions.py:285
+#: ../browser/actions.py:306
 #: ../browser/views.py:172
 msgid "Session not found!"
 msgstr "Session non trouvée !"
@@ -404,7 +412,7 @@ msgstr "Méthode de signature utilisée pour spécifier la méthode de signature
 msgid "Sign url not yet received."
 msgstr "Le lien de la session de signature n'a pas encore été reçu."
 
-#: ../browser/views.py:515
+#: ../browser/views.py:518
 msgid "Signed file download"
 msgstr "Téléchargement du fichier signé"
 
@@ -437,19 +445,19 @@ msgstr "État"
 msgid "Status"
 msgstr "Statut"
 
-#: ../browser/views.py:491
+#: ../browser/views.py:494
 msgid "The corresponding file content cannot be retrieved (${uid}) !"
 msgstr "Le contenu du fichier correspondant ne peut pas être récupéré (${uid}) !"
 
-#: ../browser/views.py:471
+#: ../browser/views.py:474
 msgid "The corresponding file identifier cannot be retrieved (${uid}) !"
 msgstr "L'identifiant du fichier n'a pas été trouvé (${uid}) !"
 
-#: ../browser/views.py:483
+#: ../browser/views.py:486
 msgid "The download period for this file has expired (was ${valid_date}) !"
 msgstr "La période de téléchargement de ce fichier a expiré le ${valid_date} !"
 
-#: ../acroform.py:167
+#: ../acroform.py:179
 msgid "The seal tag is present ${count} times."
 msgstr "La balise du sceau est présente ${count} fois."
 
@@ -489,7 +497,7 @@ msgstr "La session est remplie (taille ou nombre de fichiers maximum atteint) et
 msgid "The session is getting ready to be sent to Paraphéo by a signing manager."
 msgstr "La session est en préparation pour être envoyée dans Paraphéo par un gestionnaire de signatures."
 
-#: ../browser/actions.py:290
+#: ../browser/actions.py:311
 msgid "The session is in a state in which it cannot be recreated!"
 msgstr "La session est dans un état dans lequel elle ne peut pas être recréée !"
 
@@ -497,23 +505,23 @@ msgstr "La session est dans un état dans lequel elle ne peut pas être recréé
 msgid "The session is ready to be signed in Paraphéo."
 msgstr "La session est prête pour signature dans Paraphéo."
 
-#: ../acroform.py:153
+#: ../acroform.py:165
 msgid "The signature tag of Signer${nb} is missing."
 msgstr "La balise de signature de Signer${nb} est manquante."
 
-#: ../acroform.py:146
+#: ../acroform.py:158
 msgid "The signature tag of Signer${nb} is present ${count} times."
 msgstr "La balise de signature de Signer${nb} est présente ${count} fois."
 
-#: ../acroform.py:177
+#: ../acroform.py:189
 msgid "The tag ${tag} is malformed."
 msgstr "La balise ${tag} est mal formée."
 
-#: ../acroform.py:165
+#: ../acroform.py:177
 msgid "There is a seal tag but no seal is defined."
 msgstr "Il y a une balise de sceau mais aucun sceau n'est défini."
 
-#: ../acroform.py:149
+#: ../acroform.py:161
 msgid "There is a signature tag for Signer${nb} but ${count} signer(s) are defined."
 msgstr "Il y a une balise de signature pour Signer${nb} alors que le nombre de signataires définis est ${count}."
 
@@ -521,7 +529,7 @@ msgstr "Il y a une balise de signature pour Signer${nb} alors que le nombre de s
 msgid "These signers are not in the signers order, they will sign last:"
 msgstr "Ces signataires ne sont pas dans l'ordre des signataires, ils signeront en dernier :"
 
-#: ../browser/views.py:467
+#: ../browser/views.py:470
 msgid "This file identifier is not correct !"
 msgstr "Le format de cet identifiant de fichier n'est pas correct !"
 
@@ -554,7 +562,7 @@ msgstr "Uninstalls the imio.esign add-on."
 msgid "Used in signers email template."
 msgstr "Utilisée dans le template d'email pour les signataires."
 
-#: ../browser/views.py:750
+#: ../browser/views.py:753
 msgid "User ${userid} has no email address configured. Skipping."
 msgstr "L'utilisateur ${userid} n'a pas d'adresse e-mail configurée. Ignoré."
 
@@ -606,7 +614,7 @@ msgstr "Oui"
 msgid "You are about to send emails to"
 msgstr "Vous êtes sur le point d'envoyer des emails à"
 
-#: ../browser/views.py:765
+#: ../browser/views.py:768
 msgid "You have been invited to Paraphéo"
 msgstr "Vous êtes invité à activer votre compte sur Paraphéo"
 

@@ -36,6 +36,10 @@ Changelog
 - `AcroformErrorsViewlet.errors` gets the sessions of a container from the `c_uids` and `uids`
   annotation indexes instead of `get_sessions_for`, that scans and copies all the sessions at each view.
   [sgeulette]
+- Added `check_generated_annexes_tags` setting (disabled by default, upgrade step to 1004):
+  when enabled, the acroform tags of an annex generated from a template are also displayed
+  when it is added, set to sign or modified.
+  [sgeulette]
 
 1.0.6 (2026-11-26)
 ------------------

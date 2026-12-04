@@ -1,7 +1,7 @@
 Changelog
 =========
 
-1.0.7 (unreleased)
+1.1.0 (2026-12-04)
 ------------------
 
 - `pdftotext` is killed after 15 seconds (`acroform.PDFTOTEXT_TIMEOUT`):

@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2026-12-04 09:12+0000\n"
+"POT-Creation-Date: 2026-12-04 09:29+0000\n"
 "PO-Revision-Date: 2016-02-22 15:20+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -40,7 +40,7 @@ msgstr "Actions"
 msgid "Add to esign session"
 msgstr "Ajouter à la session"
 
-#: ../acroform.py:132
+#: ../acroform.py:139
 msgid "An error occurred while reading the signature tags of file '${filename}', please report it to the service provider."
 msgstr "Une erreur est survenue lors de la lecture des balises de signature du fichier « ${filename} », merci de le signaler au prestataire."
 
@@ -461,7 +461,11 @@ msgstr "L'identifiant du fichier n'a pas été trouvé (${uid}) !"
 msgid "The download period for this file has expired (was ${valid_date}) !"
 msgstr "La période de téléchargement de ce fichier a expiré le ${valid_date} !"
 
-#: ../acroform.py:197
+#: ../acroform.py:207
+msgid "The seal tag is missing."
+msgstr "La balise du sceau est manquante."
+
+#: ../acroform.py:211
 msgid "The seal tag is present ${count} times."
 msgstr "La balise du sceau est présente ${count} fois."
 
@@ -509,23 +513,23 @@ msgstr "La session est dans un état dans lequel elle ne peut pas être recréé
 msgid "The session is ready to be signed in Paraphéo."
 msgstr "La session est prête pour signature dans Paraphéo."
 
-#: ../acroform.py:183
+#: ../acroform.py:195
 msgid "The signature tag of Signer${nb} is missing."
 msgstr "La balise de signature de Signer${nb} est manquante."
 
-#: ../acroform.py:176
+#: ../acroform.py:188
 msgid "The signature tag of Signer${nb} is present ${count} times."
 msgstr "La balise de signature de Signer${nb} est présente ${count} fois."
 
-#: ../acroform.py:207
+#: ../acroform.py:222
 msgid "The tag ${tag} is malformed."
 msgstr "La balise ${tag} est mal formée."
 
-#: ../acroform.py:195
+#: ../acroform.py:209
 msgid "There is a seal tag but no seal is defined."
 msgstr "Il y a une balise de sceau mais aucun sceau n'est défini."
 
-#: ../acroform.py:179
+#: ../acroform.py:191
 msgid "There is a signature tag for Signer${nb} but ${count} signer(s) are defined."
 msgstr "Il y a une balise de signature pour Signer${nb} alors que le nombre de signataires définis est ${count}."
 

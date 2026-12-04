@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
-"POT-Creation-Date: 2026-12-04 09:12+0000\n"
+"POT-Creation-Date: 2026-12-04 09:29+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI +ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -39,7 +39,7 @@ msgstr ""
 msgid "Add to esign session"
 msgstr ""
 
-#: ../acroform.py:132
+#: ../acroform.py:139
 msgid "An error occurred while reading the signature tags of file '${filename}', please report it to the service provider."
 msgstr ""
 
@@ -460,7 +460,11 @@ msgstr ""
 msgid "The download period for this file has expired (was ${valid_date}) !"
 msgstr ""
 
-#: ../acroform.py:197
+#: ../acroform.py:207
+msgid "The seal tag is missing."
+msgstr ""
+
+#: ../acroform.py:211
 msgid "The seal tag is present ${count} times."
 msgstr ""
 
@@ -508,23 +512,23 @@ msgstr ""
 msgid "The session is ready to be signed in Paraphéo."
 msgstr ""
 
-#: ../acroform.py:183
+#: ../acroform.py:195
 msgid "The signature tag of Signer${nb} is missing."
 msgstr ""
 
-#: ../acroform.py:176
+#: ../acroform.py:188
 msgid "The signature tag of Signer${nb} is present ${count} times."
 msgstr ""
 
-#: ../acroform.py:207
+#: ../acroform.py:222
 msgid "The tag ${tag} is malformed."
 msgstr ""
 
-#: ../acroform.py:195
+#: ../acroform.py:209
 msgid "There is a seal tag but no seal is defined."
 msgstr ""
 
-#: ../acroform.py:179
+#: ../acroform.py:191
 msgid "There is a signature tag for Signer${nb} but ${count} signer(s) are defined."
 msgstr ""
 

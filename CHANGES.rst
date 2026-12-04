@@ -26,6 +26,9 @@ Changelog
   When a session can not be sent, one error message is displayed by file, the file being
   located by its position in the session, its container title
   (`ExternalSessionCreateView.get_container_title`, may be overridden) and its title.
+  `@@external-esign-session-create` refuses a session that is not a draft anymore (`views.DRAFT_STATES`),
+  it is neither checked nor sent again. The send icon of the sessions table is disabled once clicked,
+  so a double click does not send the session twice.
   The tags found are only displayed for annexes to sign (when created, set to sign or modified),
   the file of other annexes is not read anymore. For annexes to sign that are not in a session yet,
   this may be disabled with the new `check_annexes_tags_outside_session` setting (enabled by default,

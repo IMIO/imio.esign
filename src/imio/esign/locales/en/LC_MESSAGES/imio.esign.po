@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
-"POT-Creation-Date: 2026-12-04 09:29+0000\n"
+"POT-Creation-Date: 2026-12-04 10:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI +ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -23,7 +23,7 @@ msgstr ""
 msgid "${fullname} refused the session without comment"
 msgstr ""
 
-#: ../browser/views.py:471
+#: ../browser/views.py:487
 msgid "A file identifier must be passed in the url !"
 msgstr ""
 
@@ -93,7 +93,7 @@ msgstr ""
 msgid "Email"
 msgstr ""
 
-#: ../browser/views.py:740
+#: ../browser/views.py:756
 msgid "Email content is not configured in the settings."
 msgstr ""
 
@@ -113,7 +113,7 @@ msgstr ""
 msgid "Email:"
 msgstr ""
 
-#: ../browser/views.py:800
+#: ../browser/views.py:816
 msgid "Emails sent successfully to ${count} users."
 msgstr ""
 
@@ -125,11 +125,11 @@ msgstr ""
 msgid "Enforce signers order?"
 msgstr ""
 
-#: ../browser/views.py:266
+#: ../browser/views.py:282
 msgid "Error while sending session: ${error}"
 msgstr ""
 
-#: ../browser/views.py:261
+#: ../browser/views.py:277
 msgid "External session sent successfully!"
 msgstr ""
 
@@ -137,11 +137,11 @@ msgstr ""
 msgid "External watchers emails"
 msgstr ""
 
-#: ../browser/views.py:787
+#: ../browser/views.py:803
 msgid "Failed to send email to ${userid}."
 msgstr ""
 
-#: ../browser/views.py:807
+#: ../browser/views.py:823
 msgid "Failed to send emails to ${count} users."
 msgstr ""
 
@@ -255,28 +255,28 @@ msgstr ""
 msgid "No files"
 msgstr ""
 
-#: ../browser/views.py:255
+#: ../browser/views.py:271
 msgid "No files found to be sent ! Session ${id} not sent."
 msgstr ""
 
-#: ../browser/views.py:241
+#: ../browser/views.py:257
 msgid "No seal code defined in configuration ! Session ${id} not sent."
 msgstr ""
 
-#: ../browser/views.py:248
+#: ../browser/views.py:264
 msgid "No seal email defined in configuration ! Session ${id} not sent."
 msgstr ""
 
 #: ../browser/actions.py:300
-#: ../browser/views.py:162
+#: ../browser/views.py:166
 msgid "No session ID provided!"
 msgstr ""
 
-#: ../browser/views.py:695
+#: ../browser/views.py:711
 msgid "No users selected for CSV download."
 msgstr ""
 
-#: ../browser/views.py:734
+#: ../browser/views.py:750
 msgid "No users selected for email sending."
 msgstr ""
 
@@ -296,7 +296,7 @@ msgstr ""
 msgid "Please select at least one file."
 msgstr ""
 
-#: ../browser/views.py:749
+#: ../browser/views.py:765
 msgid "Portal from email is not configured."
 msgstr ""
 
@@ -370,7 +370,11 @@ msgstr ""
 msgid "Session ${id}"
 msgstr ""
 
-#: ../browser/views.py:216
+#: ../browser/views.py:223
+msgid "Session ${id} not sent because it was already sent."
+msgstr ""
+
+#: ../browser/views.py:232
 msgid "Session ${id} not sent because signature or seal tags are wrong:"
 msgstr ""
 
@@ -382,7 +386,7 @@ msgstr ""
 msgid "Session can contain max ${max_session_files} elements and have a max size of ${max_session_size} MB."
 msgstr ""
 
-#: ../browser/views.py:170
+#: ../browser/views.py:174
 msgid "Session deleted successfully!"
 msgstr ""
 
@@ -391,7 +395,7 @@ msgid "Session information (${icon_url} Parapheo)"
 msgstr ""
 
 #: ../browser/actions.py:306
-#: ../browser/views.py:172
+#: ../browser/views.py:176
 msgid "Session not found!"
 msgstr ""
 
@@ -399,7 +403,7 @@ msgstr ""
 msgid "Session not yet sent."
 msgstr ""
 
-#: ../browser/views.py:234
+#: ../browser/views.py:250
 msgid "Session with ID ${id} doesn't exist anymore !"
 msgstr ""
 
@@ -415,7 +419,7 @@ msgstr ""
 msgid "Sign url not yet received."
 msgstr ""
 
-#: ../browser/views.py:523
+#: ../browser/views.py:539
 msgid "Signed file download"
 msgstr ""
 
@@ -448,15 +452,15 @@ msgstr ""
 msgid "Status"
 msgstr ""
 
-#: ../browser/views.py:499
+#: ../browser/views.py:515
 msgid "The corresponding file content cannot be retrieved (${uid}) !"
 msgstr ""
 
-#: ../browser/views.py:479
+#: ../browser/views.py:495
 msgid "The corresponding file identifier cannot be retrieved (${uid}) !"
 msgstr ""
 
-#: ../browser/views.py:491
+#: ../browser/views.py:507
 msgid "The download period for this file has expired (was ${valid_date}) !"
 msgstr ""
 
@@ -536,7 +540,7 @@ msgstr ""
 msgid "These signers are not in the signers order, they will sign last:"
 msgstr ""
 
-#: ../browser/views.py:475
+#: ../browser/views.py:491
 msgid "This file identifier is not correct !"
 msgstr ""
 
@@ -569,7 +573,7 @@ msgstr ""
 msgid "Used in signers email template."
 msgstr ""
 
-#: ../browser/views.py:758
+#: ../browser/views.py:774
 msgid "User ${userid} has no email address configured. Skipping."
 msgstr ""
 
@@ -621,7 +625,7 @@ msgstr ""
 msgid "You are about to send emails to"
 msgstr ""
 
-#: ../browser/views.py:773
+#: ../browser/views.py:789
 msgid "You have been invited to Paraphéo"
 msgstr ""
 

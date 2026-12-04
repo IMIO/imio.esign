@@ -284,7 +284,8 @@ class ActionsColumn(Column):
                                     name="external-esign-session-create").may_create_external_sessions()):
             admin_buttons += u"""
             <img width="16" height="16" title="{send}" style="cursor:pointer" src="++resource++imio.esign/parapheo.svg"
-            onclick="javascript:callViewAndReload('{sessions_url}','@@external-esign-session-create',
+            onclick="javascript:this.onclick=null;this.style.cursor='wait';this.style.opacity='0.4';
+            callViewAndReload('{sessions_url}','@@external-esign-session-create',
             {{'session_id': '{session_id}'}});">
             """.format(
                 sessions_url=sessions_url,

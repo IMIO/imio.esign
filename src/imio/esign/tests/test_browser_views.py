@@ -120,6 +120,7 @@ class TestExternalSessionCreateView(BaseEsignTest):
         """
         Missing id → error
         wrong signature tags → nothing sent
+        not a draft anymore → nothing checked nor sent
         sentinel strings → specific
         errors; 200 → success
         non-200 → error
@@ -156,6 +157,19 @@ class TestExternalSessionCreateView(BaseEsignTest):
         self.assertTrue(messages[1].message.endswith(u": 2. {} - {}".format(self.folder.Title(), annex.Title())))
         self.assertEqual([msg.type for msg in messages], ["error", "error"])
         self.assertEqual("http://nohost/plone/folder0/@@parapheo", result)
+        _clear_status_messages(self.request)
+
+        # --- a session that is not a draft anymore is neither checked nor sent again ---
+        get_session_annotation()["sessions"][self.session_id]["state"] = "sent"
+        with patch("imio.esign.browser.views.create_external_session") as mock_create:
+            result = ExternalSessionCreateView(self.folder, self.request)()
+        self.assertFalse(mock_create.called)
+        messages = IStatusMessage(self.request).show()
+        self.assertEqual(len(messages), 1)
+        self.assertIn("not sent because it was already sent", messages[0].message)
+        self.assertEqual(messages[0].type, "error")
+        self.assertEqual("http://nohost/plone/folder0/@@parapheo", result)
+        get_session_annotation()["sessions"][self.session_id]["state"] = "draft"
         annex.file = original_file
         _clear_status_messages(self.request)
 

@@ -63,6 +63,10 @@ except ImportError:
     from io import StringIO  # Python 3
 
 
+# states of a session that is not sent yet
+DRAFT_STATES = ("draft", "draft_full")
+
+
 class SessionsListingView(BrowserView):
     """View to list sessions."""
 
@@ -209,7 +213,19 @@ class ExternalSessionCreateView(BrowserView):
         if session_id is None:
             api.portal.show_message(_("No session ID provided!"), request=self.request, type="error")
             return self.context.absolute_url() + "/@@parapheo"
-        acroform_errors = get_session_acroform_errors(int(session_id))
+        session_id = int(session_id)
+        # a session that is not a draft anymore was already sent, it is neither checked nor sent again,
+        # a session that does not exist is handled by create_external_session
+        state = get_session_info(session_id).get("state")
+        if state is not None and state not in DRAFT_STATES:
+            audit("send_to_external_service", "session={} error=not_draft state={}".format(session_id, state))
+            api.portal.show_message(
+                _("Session ${id} not sent because it was already sent.", mapping={"id": session_id}),
+                request=self.request,
+                type="error",
+            )
+            return self.context.absolute_url() + "/@@parapheo"
+        acroform_errors = get_session_acroform_errors(session_id)
         if acroform_errors:
             audit("send_to_external_service", "session={} error=acroform".format(session_id))
             api.portal.show_message(
@@ -218,7 +234,7 @@ class ExternalSessionCreateView(BrowserView):
                 type="error",
             )
             # position of the files in the session, like in the files list of the session
-            positions = {f["uid"]: i for i, f in enumerate(get_session_info(int(session_id))["files"], 1)}
+            positions = {f["uid"]: i for i, f in enumerate(get_session_info(session_id)["files"], 1)}
             # one message by file, portal messages can not hold line breaks
             for uid, (obj, context_uid, messages) in acroform_errors.items():
                 api.portal.show_message(
@@ -227,7 +243,7 @@ class ExternalSessionCreateView(BrowserView):
                     type="error",
                 )
             return self.context.absolute_url() + "/@@parapheo"
-        resp = create_external_session(int(session_id))
+        resp = create_external_session(session_id)
         if resp == "_session_not_found_":
             audit("send_to_external_service", "session={} error=session_not_found".format(session_id))
             api.portal.show_message(
@@ -375,7 +391,7 @@ class AcroformErrorsViewlet(ViewletBase):
     """
 
     index = ViewPageTemplateFile("templates/acroform_errors.pt")
-    draft_states = ("draft", "draft_full")
+    draft_states = DRAFT_STATES
     # the portal message markup differs in Plone 4
     plone_major_version = int(api.env.plone_version().split(".")[0])
     # session info viewlet displayed on the container, to be overridden in subclass

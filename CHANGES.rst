@@ -4,10 +4,55 @@ Changelog
 1.0.7 (unreleased)
 ------------------
 
+- `pdftotext` is killed after 15 seconds (`acroform.PDFTOTEXT_TIMEOUT`):
+  a malformed pdf could make it hang and block the thread.
+  When the text of a file cannot be extracted (pdftotext not runnable, timeout, corrupt file...), the error is logged
+  with its traceback and an error portal message asks the user to report it to the service provider.
+  [sgeulette]
 - Fixed `events.on_categorized_annex_updated` that updated the size of every session
   of the annex container when the size of an annex changed, only the size of the session
   holding the annex is updated now.
   [gbastien]
+- Added acroform signature and seal tags validation (PARAF-503).
+  [chris-adam]
+- Acroform tags (PARAF-503):
+  the tags found in a file are stored with its md5 in the `imio.esign` annotation of the file
+  (`acroform_tags`), updated when the annex is modified (file only read again if its md5 changed),
+  errors are computed from these tags against the signers and seal.
+  The `esign-acroform-errors` viewlet uses the stored tags, is only displayed to users able
+  to see the session info viewlet (`AcroformErrorsViewlet.session_info_viewlet_class`),
+  uses the portal message markup of the running Plone version and lists
+  `error: link to the file`, telling that the session can not be created in Parapheo.
+  When a session can not be sent, one error message is displayed by file, the file being
+  located by its position in the session, its container title
+  (`ExternalSessionCreateView.get_container_title`, may be overridden) and its title.
+  `@@external-esign-session-create` refuses a session that is not a draft anymore (`views.DRAFT_STATES`),
+  it is neither checked nor sent again. The send icon of the sessions table is disabled once clicked,
+  so a double click does not send the session twice.
+  The tags found are only displayed for annexes to sign (when created, set to sign or modified),
+  the file of other annexes is not read anymore. For annexes to sign that are not in a session yet,
+  this may be disabled with the new `check_annexes_tags_outside_session` setting (enabled by default,
+  upgrade step to 1004) when a lot of annexes to sign are added at once, annexes in a session
+  are always checked. Files generated from a template are not checked, they are recognized
+  by the `conv_from_uid` attribute (set before the creation events, like
+  `collective.documentgenerator` `convert_and_save_file` does), the `documentgenerator`
+  annotation or the published document-generation view.
+  `@@session-annotation-info` only renders `uid`/`context_uid` as links.
+  [gbastien]
+- Stored the acroform tags on the file instead of the session, displayed by `@@session-annotation-info` (PARAF-503).
+  [chris-adam]
+- `AcroformErrorsViewlet.errors` gets the sessions of a container from the `c_uids` and `uids`
+  annotation indexes instead of `get_sessions_for`, that scans and copies all the sessions at each view.
+  [sgeulette]
+- Added `check_generated_annexes_tags` setting (disabled by default, upgrade step to 1004):
+  when enabled, the acroform tags of an annex generated from a template are also displayed
+  when it is added, set to sign or modified.
+  [sgeulette]
+- Added `AcroformErrorsViewlet.file_url`, the url of the link to a file in error, to be overridden
+  (by default the file view, None to display only the file title).
+  [sgeulette]
+- Acroform tags all or nothing, a tag unclosed or wrapped over lines is malformed (PARAF-503).
+  [chris-adam]
 
 1.0.6 (2026-11-26)
 ------------------

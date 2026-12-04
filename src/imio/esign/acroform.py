@@ -65,7 +65,7 @@ TAG_VALIDATOR = Draft4Validator(
 )
 XML_TAG_RE = re.compile(r"<[^>]*>")
 # odt and docx paragraph ends and line breaks
-XML_LINE_BREAK_RE = re.compile(r"</text:[ph]>|<text:line-break/>|</w:p>|<w:br\b[^>]*>|<w:cr/>")
+XML_LINE_BREAK_RE = re.compile(r"</text:[ph]>|<text:line-break\s*/>|</w:p>|<w:br\b[^>]*>|<w:cr\s*/>")
 PDFTOTEXT = "pdftotext"
 # seconds after which pdftotext is killed: a malformed pdf can make it hang
 PDFTOTEXT_TIMEOUT = 15

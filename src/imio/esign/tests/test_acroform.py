@@ -55,16 +55,18 @@ class TestAcroform(BaseEsignTest):
         self.assertEqual(extract_text(odt_file(u"hello world")), u"hello world\n")
         self.assertEqual(extract_text(odt_file(tag(2), u'te<text:span text:style-name="T1">xt</text:span>')),
                          tag(2) + u"\ntext\n")
+        # an empty-element line break may have a space before its slash
+        self.assertEqual(extract_text(odt_file(u"a<text:line-break/>b<text:line-break />c")), u"a\nb\nc\n")
 
         # --- docx: a paragraph is a line, the runs are dropped ---
         buf = BytesIO()
         zip_file = zipfile.ZipFile(buf, "w")
         zip_file.writestr("word/document.xml", "<w:body><w:p><w:r><w:t>hello</w:t></w:r><w:r><w:t> world</w:t></w:r>"
-                                               "<w:r><w:br/><w:t>text</w:t></w:r></w:p></w:body>")
+                                               "<w:r><w:br/><w:t>text</w:t><w:cr /><w:t>end</w:t></w:r></w:p></w:body>")
         zip_file.close()
         docx = NamedBlobFile(data=buf.getvalue(), filename=u"file.docx",
                              contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
-        self.assertEqual(extract_text(docx), u"hello world\ntext\n")
+        self.assertEqual(extract_text(docx), u"hello world\ntext\nend\n")
 
         # --- the quotes stored as xml entities, as appy/POD writes them ---
         escaped = odt_file(tag(1).replace(u'"', u"&quot;"), u"l&apos;essai")

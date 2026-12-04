@@ -18,10 +18,13 @@ from imio.helpers.utils import get_nbf_md5
 from io import BytesIO
 from jsonschema import Draft4Validator
 from jsonschema import ValidationError
+from plone import api
 from Products.CMFPlone.utils import safe_unicode
+from threading import Timer
 from xml.sax.saxutils import unescape
 from zope.annotation.interfaces import IAnnotations
 from zope.component import getAdapter
+from zope.globalrequest import getRequest
 from zope.i18n import translate
 
 import json
@@ -60,6 +63,8 @@ TAG_VALIDATOR = Draft4Validator(
 XML_TAG_RE = re.compile(r"<[^>]*>")
 WHITESPACE_RE = re.compile(r"\s+")
 PDFTOTEXT = "pdftotext"
+# seconds after which pdftotext is killed: a malformed pdf can make it hang
+PDFTOTEXT_TIMEOUT = 15
 # annotation of a file holding its esign data, like its acroform tags
 FILE_ANNOTATION_KEY = "imio.esign"
 
@@ -78,7 +83,14 @@ def _pdf_text(data):
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
     )
-    out, err = process.communicate(data)
+    timer = Timer(PDFTOTEXT_TIMEOUT, process.kill)  # python 2: communicate has no timeout
+    timer.start()
+    try:
+        out, err = process.communicate(data)
+    finally:
+        timer.cancel()
+    if process.returncode == -9:  # SIGKILL, sent by the timer
+        raise RuntimeError("{} killed after {}s".format(PDFTOTEXT, PDFTOTEXT_TIMEOUT))
     if process.returncode != 0:
         raise RuntimeError("pdftotext failed: {}".format(err))
     return safe_unicode(out)
@@ -109,11 +121,18 @@ def extract_text(nbf):
             text = _zipped_xml_text(nbf.data, ZIPPED_XML_PARTS[nbf.contentType])
         else:
             return u""
-    except OSError:
-        logger.error("Cannot run '%s': the signature tags of pdf files are not checked!", PDFTOTEXT)
-        return u""
-    except Exception:
-        logger.debug("Could not extract the text of file '%s'", nbf.filename, exc_info=True)
+    except Exception as exc:
+        if isinstance(exc, OSError):  # the pdftotext binary cannot be run, as when it is not installed
+            logger.exception("Cannot run '%s' on file '%s': its signature tags are not checked", PDFTOTEXT,
+                             nbf.filename)
+        else:
+            logger.exception("Cannot extract the text of file '%s': its signature tags are not checked", nbf.filename)
+        request = getRequest()
+        if request is not None:  # None outside a request, like in a script
+            api.portal.show_message(
+                _("An error occurred while reading the signature tags of file '${filename}', "
+                  "please report it to the service provider.", mapping={"filename": safe_unicode(nbf.filename)}),
+                request=request, type="error")
         return u""
     return WHITESPACE_RE.sub(u"", text)
 

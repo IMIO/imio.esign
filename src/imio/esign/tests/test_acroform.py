@@ -20,10 +20,12 @@ from imio.esign.tests.base import TESTS_DIR
 from imio.esign.utils import add_files_to_session
 from imio.helpers.utils import get_nbf_md5
 from mock import patch
+from Products.statusmessages.interfaces import IStatusMessage
 from plone.namedfile.file import NamedBlobFile
 from zope.annotation.interfaces import IAnnotations
 
 import os
+import subprocess
 
 
 class TestAcroform(BaseEsignTest):
@@ -70,6 +72,29 @@ class TestAcroform(BaseEsignTest):
         )
         self.assertEqual(extract_text(NamedBlobFile(data="not a zip", filename=u"f.odt",
                                                     contentType=ODT_CONTENT_TYPE)), u"")
+        # corrupt files: the user is told to report the extraction error
+        self.assertEqual([m.type for m in IStatusMessage(self.request).show()], [u"error", u"error"])
+
+        # --- a hanging pdftotext is killed after PDFTOTEXT_TIMEOUT seconds ---
+        hanging = pdf_file(u"hello world")
+        real_popen = subprocess.Popen
+        with patch("imio.esign.acroform.PDFTOTEXT_TIMEOUT", 0.1), patch(
+            "imio.esign.acroform.subprocess.Popen", side_effect=lambda cmd, **kw: real_popen(["sleep", "10"], **kw)
+        ), patch("imio.esign.acroform.logger.exception") as exception:
+            self.assertEqual(extract_text(hanging), u"")
+        self.assertEqual(exception.call_count, 1)
+        # the user is told to report the extraction error
+        messages = IStatusMessage(self.request).show()
+        self.assertEqual(len(messages), 1)
+        self.assertEqual(messages[0].type, u"error")
+
+        # --- pdftotext cannot be run (OSError) ---
+        with patch("imio.esign.acroform.PDFTOTEXT", "not-installed-pdftotext"), patch(
+            "imio.esign.acroform.logger.exception"
+        ) as exception:
+            self.assertEqual(extract_text(hanging), u"")
+        self.assertIn("Cannot run", exception.call_args[0][0])
+        self.assertEqual([m.type for m in IStatusMessage(self.request).show()], [u"error"])
 
     def test_get_tag_ids(self):
         """Signer numbers come in document order, seal tags are counted, malformed tags are listed."""

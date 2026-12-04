@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
-"POT-Creation-Date: 2026-12-03 10:15+0000\n"
+"POT-Creation-Date: 2026-12-04 09:12+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI +ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -23,7 +23,7 @@ msgstr ""
 msgid "${fullname} refused the session without comment"
 msgstr ""
 
-#: ../browser/views.py:466
+#: ../browser/views.py:471
 msgid "A file identifier must be passed in the url !"
 msgstr ""
 
@@ -37,6 +37,10 @@ msgstr ""
 
 #: ../profiles/default/actions.xml
 msgid "Add to esign session"
+msgstr ""
+
+#: ../acroform.py:132
+msgid "An error occurred while reading the signature tags of file '${filename}', please report it to the service provider."
 msgstr ""
 
 #: ../browser/templates/signing_users.pt:251
@@ -89,7 +93,7 @@ msgstr ""
 msgid "Email"
 msgstr ""
 
-#: ../browser/views.py:735
+#: ../browser/views.py:740
 msgid "Email content is not configured in the settings."
 msgstr ""
 
@@ -109,7 +113,7 @@ msgstr ""
 msgid "Email:"
 msgstr ""
 
-#: ../browser/views.py:795
+#: ../browser/views.py:800
 msgid "Emails sent successfully to ${count} users."
 msgstr ""
 
@@ -133,11 +137,11 @@ msgstr ""
 msgid "External watchers emails"
 msgstr ""
 
-#: ../browser/views.py:782
+#: ../browser/views.py:787
 msgid "Failed to send email to ${userid}."
 msgstr ""
 
-#: ../browser/views.py:802
+#: ../browser/views.py:807
 msgid "Failed to send emails to ${count} users."
 msgstr ""
 
@@ -268,11 +272,11 @@ msgstr ""
 msgid "No session ID provided!"
 msgstr ""
 
-#: ../browser/views.py:690
+#: ../browser/views.py:695
 msgid "No users selected for CSV download."
 msgstr ""
 
-#: ../browser/views.py:729
+#: ../browser/views.py:734
 msgid "No users selected for email sending."
 msgstr ""
 
@@ -292,7 +296,7 @@ msgstr ""
 msgid "Please select at least one file."
 msgstr ""
 
-#: ../browser/views.py:744
+#: ../browser/views.py:749
 msgid "Portal from email is not configured."
 msgstr ""
 
@@ -411,7 +415,7 @@ msgstr ""
 msgid "Sign url not yet received."
 msgstr ""
 
-#: ../browser/views.py:518
+#: ../browser/views.py:523
 msgid "Signed file download"
 msgstr ""
 
@@ -444,23 +448,23 @@ msgstr ""
 msgid "Status"
 msgstr ""
 
-#: ../browser/views.py:494
+#: ../browser/views.py:499
 msgid "The corresponding file content cannot be retrieved (${uid}) !"
 msgstr ""
 
-#: ../browser/views.py:474
+#: ../browser/views.py:479
 msgid "The corresponding file identifier cannot be retrieved (${uid}) !"
 msgstr ""
 
-#: ../browser/views.py:486
+#: ../browser/views.py:491
 msgid "The download period for this file has expired (was ${valid_date}) !"
 msgstr ""
 
-#: ../acroform.py:179
+#: ../acroform.py:197
 msgid "The seal tag is present ${count} times."
 msgstr ""
 
-#: ../browser/templates/acroform_errors.pt:15
+#: ../browser/templates/acroform_errors.pt:19
 msgid "The session can not be created in Parapheo as long as these errors are not fixed."
 msgstr ""
 
@@ -504,23 +508,23 @@ msgstr ""
 msgid "The session is ready to be signed in Paraphéo."
 msgstr ""
 
-#: ../acroform.py:165
+#: ../acroform.py:183
 msgid "The signature tag of Signer${nb} is missing."
 msgstr ""
 
-#: ../acroform.py:158
+#: ../acroform.py:176
 msgid "The signature tag of Signer${nb} is present ${count} times."
 msgstr ""
 
-#: ../acroform.py:189
+#: ../acroform.py:207
 msgid "The tag ${tag} is malformed."
 msgstr ""
 
-#: ../acroform.py:177
+#: ../acroform.py:195
 msgid "There is a seal tag but no seal is defined."
 msgstr ""
 
-#: ../acroform.py:161
+#: ../acroform.py:179
 msgid "There is a signature tag for Signer${nb} but ${count} signer(s) are defined."
 msgstr ""
 
@@ -528,7 +532,7 @@ msgstr ""
 msgid "These signers are not in the signers order, they will sign last:"
 msgstr ""
 
-#: ../browser/views.py:470
+#: ../browser/views.py:475
 msgid "This file identifier is not correct !"
 msgstr ""
 
@@ -561,7 +565,7 @@ msgstr ""
 msgid "Used in signers email template."
 msgstr ""
 
-#: ../browser/views.py:753
+#: ../browser/views.py:758
 msgid "User ${userid} has no email address configured. Skipping."
 msgstr ""
 
@@ -613,7 +617,7 @@ msgstr ""
 msgid "You are about to send emails to"
 msgstr ""
 
-#: ../browser/views.py:768
+#: ../browser/views.py:773
 msgid "You have been invited to Paraphéo"
 msgstr ""
 

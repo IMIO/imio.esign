@@ -4,6 +4,11 @@ Changelog
 1.0.7 (unreleased)
 ------------------
 
+- `pdftotext` is killed after 15 seconds (`acroform.PDFTOTEXT_TIMEOUT`):
+  a malformed pdf could make it hang and block the thread.
+  When the text of a file cannot be extracted (pdftotext not runnable, timeout, corrupt file...), the error is logged
+  with its traceback and an error portal message asks the user to report it to the service provider.
+  [sgeulette]
 - Fixed `events.on_categorized_annex_updated` that updated the size of every session
   of the annex container when the size of an annex changed, only the size of the session
   holding the annex is updated now.

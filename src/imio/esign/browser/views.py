@@ -26,6 +26,7 @@ from imio.esign.utils import get_session_annotation
 from imio.esign.utils import get_session_info
 from imio.esign.utils import get_sessions_for
 from imio.esign.utils import get_state_title
+from imio.esign.utils import may_remove_session_files
 from imio.esign.utils import remove_session
 from imio.helpers.content import get_vocab
 from imio.helpers.content import uuidToObject
@@ -169,6 +170,8 @@ class SessionDeleteView(BrowserView):
         session_id = int(session_id)
         sessions = get_session_annotation()["sessions"]
         if session_id in sessions:
+            if not may_remove_session_files(sessions[session_id]):
+                raise Unauthorized
             remove_session(session_id)
             audit("delete_session", "session={}".format(session_id))
             api.portal.show_message(_("Session deleted successfully!"), request=self.request, type="info")

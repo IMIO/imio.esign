@@ -15,6 +15,7 @@ from imio.esign.utils import create_session
 from imio.esign.utils import get_session_annotation
 from imio.esign.utils import get_session_discriminators
 from imio.esign.utils import get_sessions_for
+from imio.esign.utils import may_remove_session_files
 from imio.esign.utils import persistent_to_native
 from imio.esign.utils import remove_context_from_session
 from imio.esign.utils import remove_files_from_session
@@ -121,6 +122,8 @@ class RemoveFromSessionView(BrowserView):
         self.request.RESPONSE.redirect(self.request['HTTP_REFERER'])
 
     def index(self):
+        if not self.available():
+            raise Unauthorized
         uid = self.get_uid_to_remove()
         str_session_ids = ",".join([str(sid) for sid in get_sessions_for(uid).keys()])
         remove_context_from_session(context_uids=[uid])
@@ -132,9 +135,15 @@ class RemoveFromSessionView(BrowserView):
         return self.context.UID()
 
     def available(self):
-        """Defines if the action is available or not."""
+        """Available when files of the context are in sessions from which they may be removed."""
         annot = get_session_annotation()
-        return self.context.UID() in annot.get("c_uids", {})
+        files_uids = annot.get("c_uids", {}).get(self.get_uid_to_remove())
+        if not files_uids:
+            return False
+        sessions = annot["sessions"]
+        session_ids = set(annot["uids"].get(uid) for uid in files_uids)
+        return all(may_remove_session_files(sessions[session_id])
+                   for session_id in session_ids if session_id in sessions)
 
 
 class RemoveItemFromSessionView(BrowserView):
@@ -149,6 +158,8 @@ class RemoveItemFromSessionView(BrowserView):
         self.request.RESPONSE.redirect(self.request['HTTP_REFERER'])
 
     def index(self):
+        if not self.available():
+            raise Unauthorized
         uid = self.context.UID()
         session_id = get_session_annotation().get("uids", {}).get(uid)
         remove_files_from_session(files_uids=[uid])
@@ -156,9 +167,12 @@ class RemoveItemFromSessionView(BrowserView):
         self._finished()
 
     def available(self):
-        """Defines if the action is available or not."""
+        """Available when the file is in a session from which it may be removed."""
         annot = get_session_annotation()
-        return self.context.UID() in annot.get("uids", {})
+        session_id = annot.get("uids", {}).get(self.context.UID())
+        if session_id is None:
+            return False
+        return may_remove_session_files(annot["sessions"].get(session_id, {}))
 
 
 class SessionAnnotationInfoView(BrowserView):

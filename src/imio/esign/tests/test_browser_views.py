@@ -4,6 +4,7 @@ from AccessControl import Unauthorized
 from collections import OrderedDict
 from datetime import datetime
 from datetime import timedelta
+from imio.esign import manage_session_perm
 from imio.esign.browser.views import AcroformErrorsViewlet
 from imio.esign.browser.views import BaseSignersOrderViewlet
 from imio.esign.browser.views import DownloadFileView
@@ -56,8 +57,8 @@ class TestSessionDeleteView(BaseEsignTest):
         api.user.create(email="user1@sign.com", username="user1", password="password1")  # noqa: S106
         self.folder = self.portal["folder0"]
         annex = self.portal["folder0"]["annex0"]
-        signers = [("user1", "user1@sign.com", "User 1", "Position 1")]
-        self.session_id, _session = add_files_to_session(signers, (annex.UID(),))[-1]
+        self.signers = [("user1", "user1@sign.com", "User 1", "Position 1")]
+        self.session_id, _session = add_files_to_session(self.signers, (annex.UID(),))[-1]
         self.view = SessionDeleteView(self.folder, self.request)
 
     def test_may_delete_session(self):
@@ -72,7 +73,8 @@ class TestSessionDeleteView(BaseEsignTest):
             self.view()
 
     def test_call(self):
-        """Missing id → error + context URL; valid id → success + session removed; unknown id → error."""
+        """Missing id → error + context URL; unknown id → error; live session → Unauthorized
+        except for a Manager; valid id → success + session removed."""
         annot = get_session_annotation()
 
         # --- no session id ---
@@ -86,11 +88,29 @@ class TestSessionDeleteView(BaseEsignTest):
         self.assertEqual(len(annot["sessions"]), 1)
         self.assertIn(self.session_id, annot["sessions"])
 
-        # --- valid session id ---
+        # --- session live in Paraphéo, only deletable by a Manager ---
+        self.portal.manage_permission(manage_session_perm, ("Manager", "Site Administrator"), acquire=False)
+        setRoles(self.portal, TEST_USER_ID, ["Site Administrator"])
         self.request.other.pop("esign_session_id", None)
         self.request.form["esign_session_id"] = str(self.session_id)
+        annot["sessions"][self.session_id]["state"] = "to_sign"
+        self.assertTrue(self.view.may_delete_session())
+        with self.assertRaises(Unauthorized):
+            self.view()
+        self.assertIn(self.session_id, annot["sessions"])
+        # a session that is not live any more is deletable
+        annot["sessions"][self.session_id]["state"] = "errored"
         self.view()
         self.assertNotIn(self.session_id, annot["sessions"])
+
+        # --- valid session id, a Manager may delete a live session ---
+        setRoles(self.portal, TEST_USER_ID, ["Manager"])
+        session_id = add_files_to_session(self.signers, (self.portal["folder0"]["annex0"].UID(),))[-1][0]
+        annot["sessions"][session_id]["state"] = "to_sign"
+        self.request.other.pop("esign_session_id", None)
+        self.request.form["esign_session_id"] = str(session_id)
+        self.view()
+        self.assertNotIn(session_id, annot["sessions"])
 
 
 class TestExternalSessionCreateView(BaseEsignTest):

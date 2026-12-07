@@ -38,6 +38,8 @@ import requests
 
 
 SESSION_URL = "imio/esign/v1/luxtrust/sessions"
+# states of a session that still exists in Paraphéo, where its files may still be signed
+LIVE_SESSION_STATES = ("sent", "to_sign", "signed", "returned")
 
 
 def get_filesize(uid, session=None):
@@ -592,6 +594,20 @@ def remove_session(session_id):
 
     del sessions[session_id]
     # logger.info("Session %s removed", session_id)
+
+
+def may_remove_session_files(session):
+    """May the current user delete p_session or remove files from it?
+
+    This is only done in the application, when the session is live in Paraphéo
+    (see LIVE_SESSION_STATES), its files could then be added to another session,
+    be signed twice in Paraphéo and be overwritten by the wrong version when returned,
+    so only a Manager may do it.
+
+    :param session: the session information
+    :return: boolean
+    """
+    return session.get("state") not in LIVE_SESSION_STATES or "Manager" in api.user.get_current().getRoles()
 
 
 def get_file_download_url(uid, root_url=None, short_uid=None):

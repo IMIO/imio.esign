@@ -9,6 +9,7 @@ from imio.esign.config import get_esign_registry_max_session_size
 from imio.esign.config import get_esign_registry_seal_code
 from imio.esign.config import get_esign_registry_seal_email
 from imio.esign.utils import get_state_title
+from imio.esign.utils import may_remove_session_files
 from imio.helpers.security import check_zope_admin
 from imio.pyutils.utils import safe_encode
 from plone import api
@@ -269,7 +270,8 @@ class ActionsColumn(Column):
         # if not sessions_url.endswith("/"):
         #    sessions_url += "/"
         admin_buttons = u""
-        if getMultiAdapter((portal, self.request), name="esign-session-delete").may_delete_session():
+        if (may_remove_session_files(item)
+                and getMultiAdapter((portal, self.request), name="esign-session-delete").may_delete_session()):
             admin_buttons = u"""
             <img width="16" height="16" title="{delete}" style="cursor:pointer" src="delete_icon.png"
             onclick="javascript:confirmDeleteObject(base_url='{sessions_url}', object_uid=null, this,

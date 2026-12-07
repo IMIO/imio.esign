@@ -26,6 +26,8 @@ from imio.esign.utils import get_session_info
 from imio.esign.utils import get_sessions_for
 from imio.esign.utils import get_state_title
 from imio.esign.utils import get_suid_from_uuid
+from imio.esign.utils import LIVE_SESSION_STATES
+from imio.esign.utils import may_remove_session_files
 from imio.esign.utils import remove_context_from_session
 from imio.esign.utils import remove_files_from_session
 from imio.esign.utils import remove_session
@@ -34,6 +36,8 @@ from imio.pyutils.utils import shortuid_decode_id
 from mock import Mock
 from mock import patch
 from plone import api
+from plone.app.testing import setRoles
+from plone.app.testing import TEST_USER_ID
 from plone.namedfile.file import NamedBlobFile
 from zope.annotation import IAnnotations
 from zope.event import notify
@@ -486,6 +490,28 @@ class TestUtils(BaseEsignTest):
         self.assertEqual(len(annot["uids"]), 2)
         self.assertEqual(len(annot["c_uids"]), 2)
         self.assertEqual(len(annot["sessions"]), 1)
+
+    def test_may_remove_session_files(self):
+        """may_remove_session_files: a session live in Paraphéo may only be deleted
+        or have files removed by a Manager, any other session by anybody."""
+        signers = [("user1", "user1@sign.com", "User 1", "Position 1")]
+        _sid, session = add_files_to_session(signers, (self.uids[0],))[-1]
+        not_live_states = ("draft", "draft_full", "errored", "refused", "finalized")
+        self.assertEqual(LIVE_SESSION_STATES, ("sent", "to_sign", "signed", "returned"))
+        # Manager
+        for state in not_live_states + LIVE_SESSION_STATES:
+            session["state"] = state
+            self.assertTrue(may_remove_session_files(session))
+        # not a Manager
+        setRoles(self.portal, TEST_USER_ID, ["Site Administrator"])
+        for state in not_live_states:
+            session["state"] = state
+            self.assertTrue(may_remove_session_files(session))
+        for state in LIVE_SESSION_STATES:
+            session["state"] = state
+            self.assertFalse(may_remove_session_files(session))
+        # an unknown session (empty info) may be removed
+        self.assertTrue(may_remove_session_files({}))
 
     def test_get_session_info(self):
         """get_session_info: returns {} for unknown id; returns session dict for known id."""

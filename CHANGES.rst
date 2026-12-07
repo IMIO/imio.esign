@@ -4,7 +4,14 @@ Changelog
 1.1.1 (unreleased)
 ------------------
 
-- Nothing changed yet.
+- A session that is live in Paraphéo (`utils.LIVE_SESSION_STATES`: `sent`, `to_sign`,
+  `signed`, `returned`) may only be deleted or have files removed from it by a `Manager`,
+  see `utils.may_remove_session_files`. This is only done in the application, the files
+  could then be added to another session, be signed twice in Paraphéo and be overwritten
+  by the wrong version when returned. The delete button of the sessions listing and the
+  `remove-from-esign-session` and `remove-item-from-esign-session` actions are not available,
+  calling the views raises `Unauthorized` (PARAF-587).
+  [gbastien]
 
 
 1.1.0 (2026-12-04)

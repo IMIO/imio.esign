@@ -1,7 +1,7 @@
 Changelog
 =========
 
-1.1.1 (unreleased)
+1.1.1 (2026-12-08)
 ------------------
 
 - A session that is live in Paraphéo (`utils.LIVE_SESSION_STATES`: `sent`, `to_sign`,

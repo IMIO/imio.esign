@@ -2,6 +2,7 @@
 """actions tests for this package."""
 from AccessControl import Unauthorized
 from datetime import datetime
+from imio.esign.acroform import get_file_acroform_tags
 from imio.esign.browser.actions import RecreateSessionFormView
 from imio.esign.browser.actions import RecreateSessionView
 from imio.esign.browser.actions import RemoveFromSessionView
@@ -10,8 +11,11 @@ from imio.esign.browser.actions import SessionAnnotationInfoView
 from imio.esign.config import set_esign_registry_enforce_signers_order
 from imio.esign.config import set_esign_registry_signers_order
 from imio.esign.tests.base import BaseEsignTest
+from imio.esign.tests.base import pdf_file
+from imio.esign.tests.base import tag
 from imio.esign.utils import add_files_to_session
 from imio.esign.utils import get_session_annotation
+from imio.helpers.utils import get_nbf_md5
 from plone import api
 from plone.app.testing import login
 from plone.app.testing import logout
@@ -47,13 +51,19 @@ class TestRemoveItemFromSessionView(BaseEsignTest):
         self.view = RemoveItemFromSessionView(self.annexes[0], self.request)
 
     def test_available(self):
-        """Returns False when annex not in session; True once added."""
+        """Returns False when annex not in session; True once added;
+        False when the session is live in Paraphéo, except for a Manager."""
         self.assertFalse(self.view.available())
         add_files_to_session(self.signers, [a.UID() for a in self.annexes])
         self.assertTrue(self.view.available())
+        get_session_annotation()["sessions"][0]["state"] = "to_sign"
+        self.assertTrue(self.view.available())
+        setRoles(self.portal, TEST_USER_ID, ["Site Administrator"])
+        self.assertFalse(self.view.available())
 
     def test_index(self):
-        """Removes file from session; removes entire session when last file is removed."""
+        """Removes file from session; removes entire session when last file is removed;
+        Unauthorized when not available."""
         annot = get_session_annotation()
         uids = [a.UID() for a in self.annexes]
 
@@ -79,6 +89,16 @@ class TestRemoveItemFromSessionView(BaseEsignTest):
         self.assertEqual(len(annot["sessions"]), session_count - 1)
         self.assertNotIn(uids[0], annot["uids"])
 
+        # --- not available: file not in a session or in a live session for a non Manager ---
+        with self.assertRaises(Unauthorized):
+            self.view.index()
+        setRoles(self.portal, TEST_USER_ID, ["Site Administrator"])
+        session["state"] = "to_sign"
+        view = RemoveItemFromSessionView(self.annexes[1], self.request)
+        with self.assertRaises(Unauthorized):
+            view.index()
+        self.assertIn(uids[1], annot["uids"])
+
     def test_finished(self):
         """Redirects to referrer."""
         self.request.environ["HTTP_REFERER"] = self.annexes[0].absolute_url()
@@ -97,7 +117,8 @@ class TestRemoveFromSessionView(BaseEsignTest):
         self.signers = [("user1", "user1@sign.com", "User 1", "Position 1")]
 
     def test_available(self):
-        """False on the annex itself; True on parent folder once session exists; False again after removal."""
+        """False on the annex itself; True on parent folder once session exists;
+        False when one of the sessions is live in Paraphéo, except for a Manager; False again after removal."""
         annot = get_session_annotation()
         self.assertFalse(annot["sessions"])
         annex = self.annexes[0]
@@ -110,7 +131,19 @@ class TestRemoveFromSessionView(BaseEsignTest):
         # Available on parent container once a session exists
         folder_view = RemoveFromSessionView(annex.aq_parent, self.request)
         self.assertTrue(folder_view.available())
-        # Calling the view clears the session
+        # Not available when one of the sessions is live in Paraphéo, except for a Manager
+        add_files_to_session(self.signers, [self.annexes[1].UID()], discriminators=("other",))
+        self.assertEqual(len(annot["sessions"]), 2)
+        annot["sessions"][1]["state"] = "to_sign"
+        self.assertTrue(folder_view.available())
+        setRoles(self.portal, TEST_USER_ID, ["Site Administrator"])
+        self.assertFalse(folder_view.available())
+        with self.assertRaises(Unauthorized):
+            folder_view.index()
+        self.assertEqual(len(annot["sessions"]), 2)
+        annot["sessions"][1]["state"] = "errored"
+        self.assertTrue(folder_view.available())
+        # Calling the view clears the sessions
         folder_view.index()
         self.assertFalse(annot["sessions"])
         self.assertFalse(folder_view.available())
@@ -283,6 +316,45 @@ class TestSessionAnnotationInfoView(BaseEsignTest):
     "datetime({})".format(esign_session[1]["last_update"].strftime("%d/%m/%Y %H:%M:%S")),
             ),
         )
+
+    def test_sections(self):
+        """The sessions, then the esign annotation of the context and of its files, with the md5
+        of their current file to compare with the stored one."""
+        annex = self.annexes[0]
+        add_files_to_session(self.signers, [annex.UID()], title=u"Session {sign_id}")
+        self.assertEqual([title for title, html in self.view.sections()], [u"Session 0"])
+        get_file_acroform_tags(annex)
+        sections = self.view.sections()
+        self.assertEqual([title for title, html in sections], [u"Session 0", u"File annotations"])
+        md5 = get_nbf_md5(annex.file)
+        expected = u"""[
+  {{
+    "current_md5": "{0}",
+    "imio.esign": {{
+      "acroform_tags": {{
+        "malformed": [],
+        "md5": "{0}",
+        "seals": 0,
+        "signers": [],
+      }},
+    }},
+    "uid": <a href='http://nohost/plone/folder0/annex0/view' title='/plone/folder0/annex0'>Annex 0</a> ({1}),
+  }},
+]""".format(md5, annex.UID())
+        self.assertEqual(unescape(sections[1][1]), expected)
+        # on the file itself
+        sections = SessionAnnotationInfoView(annex, self.request).sections()
+        self.assertEqual(unescape(sections[1][1]), expected)
+        # the file changed since its tags were stored
+        annex.file = pdf_file(tag(1))
+        self.assertIn(u'"current_md5": "{}"'.format(get_nbf_md5(annex.file)),
+                      unescape(self.view.sections()[1][1]))
+        # on the portal (link of the sessions listing): the files of the displayed sessions,
+        # its own annotation holds the sessions
+        self.request.form["session_id"] = "0"
+        sections = SessionAnnotationInfoView(self.portal, self.request).sections()
+        self.assertEqual([title for title, html in sections], [u"Session 0", u"File annotations"])
+        self.assertIn(annex.UID(), sections[1][1])
 
 
 class TestRecreateSessionView(BaseEsignTest):

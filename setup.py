@@ -16,7 +16,7 @@ long_description = "\n\n".join(
 
 setup(
     name="imio.esign",
-    version="1.0.7.dev0",
+    version="1.1.2.dev0",
     description="Integration of IMIO esign webservice",
     long_description=long_description,
     # Get more from https://pypi.org/classifiers/
@@ -56,9 +56,10 @@ setup(
         "collective.eeafaceted.z3ctable",
         "eea.facetednavigation",
         "imio.fpaudit",
-        "imio.helpers>1.3.10",
+        "imio.helpers>1.3.19",
         "imio.prettylink",
         "imio.pyutils",
+        "jsonschema",
         "plone.api>=1.8.4",
         "plone.app.dexterity",
         "plone.restapi",
@@ -78,6 +79,7 @@ setup(
             "mock",
             "imio.annex",
             "mock",
+            "reportlab",
         ],
     },
     entry_points="""

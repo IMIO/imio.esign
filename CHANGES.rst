@@ -1,7 +1,7 @@
 Changelog
 =========
 
-1.1.2 (unreleased)
+1.1.2 (2026-12-10)
 ------------------
 
 - In `utils.add_files_to_session`, reuse the session used for the previous file

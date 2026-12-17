@@ -15,6 +15,12 @@
     <browser:resourceDirectory
         name="imio.esign"
         directory="static" />
+    <!-- ++plone++ files can be inlined by @@iconresolver (plone.icon.imio.esign-* records) -->
+    <plone:static
+        zcml:condition="have plone-60"
+        directory="static"
+        name="imio.esign"
+        type="plone" />
 
     <browser:page
         name="imio_esign_settings"

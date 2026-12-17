@@ -23,8 +23,8 @@ from zope.i18n import translate
 import html
 
 
-# icon is used by templates rendered in restricted code (macros)
-ModuleSecurityInfo("imio.esign.browser.table").declarePublic("icon")
+# icon and icon_src are used by templates rendered in restricted code (macros)
+ModuleSecurityInfo("imio.esign.browser.table").declarePublic("icon", "icon_src")
 
 
 class IdColumn(Column):
@@ -100,8 +100,9 @@ class SealColumn(Column):
             return u""
         label = escape(translate(_("Sealed"), context=self.request))
         # icon: https://www.flaticon.com/free-icon/verification_3556787
-        return (u"<img width='16' height='16' src='++resource++imio.esign/seal.png' title='{label}' "
-                u"aria-label='{label}'></img>".format(label=label))
+        return (u"<img width='16' height='16' src='{src}' title='{label}' "
+                u"aria-label='{label}'></img>".format(
+                    src=icon_src("++resource++imio.esign/seal.png", "patch-check"), label=label))
 
 
 def signers_label():
@@ -122,6 +123,13 @@ def icon(fa_class, name, title=u"", css_class=u""):
         return u"<span class='{0} {1}'{2}></span>".format(fa_class, css_class, title_attr)
     svg = api.portal.get().restrictedTraverse("@@iconresolver").tag(name, tag_alt=title)
     return u"<span class='{0}'{1}>{2}</span>".format(css_class, title_attr, svg)
+
+
+def icon_src(src, name):
+    """Image `src` on Plone 4, URL of icon `name` of `@@iconresolver` on Plone 6."""
+    if PLONE_VERSION < 6:
+        return src
+    return api.portal.get().restrictedTraverse("@@iconresolver").url(name)
 
 
 def signers_order_help_icon(request):
@@ -283,10 +291,11 @@ class ActionsColumn(Column):
         admin_buttons = u""
         if getMultiAdapter((portal, self.request), name="esign-session-delete").may_delete_session():
             admin_buttons = u"""
-            <img width="16" height="16" title="{delete}" style="cursor:pointer" src="delete_icon.png"
+            <img width="16" height="16" title="{delete}" style="cursor:pointer" src="{src}"
             onclick="javascript:confirmDeleteObject(base_url='{sessions_url}', object_uid=null, this,
             msgName=null, view_name='@@esign-session-delete?esign_session_id={session_id}', redirect=null);">
             """.format(
+                src=icon_src("delete_icon.png", "plone-delete"),
                 delete=translate(_("Delete session"), context=self.request),
                 sessions_url=sessions_url,
                 session_id=session_id,
@@ -295,10 +304,11 @@ class ActionsColumn(Column):
                 and getMultiAdapter((portal, self.request),
                                     name="external-esign-session-create").may_create_external_sessions()):
             admin_buttons += u"""
-            <img width="16" height="16" title="{send}" style="cursor:pointer" src="++resource++imio.esign/parapheo.svg"
+            <img width="16" height="16" title="{send}" style="cursor:pointer" src="{src}"
             onclick="javascript:callViewAndReload('{sessions_url}','@@external-esign-session-create',
             {{'session_id': '{session_id}'}});">
             """.format(
+                src=icon_src("++resource++imio.esign/parapheo.svg", "imio.esign-parapheo"),
                 sessions_url=sessions_url,
                 session_id=session_id,
                 send=translate(_("Create external session"), context=self.request),
@@ -330,8 +340,9 @@ class ActionsColumn(Column):
             )
         dashboard_button = u"""
         <a href="{dashboard_link}"><img title="{dashboard_view}" style="cursor:pointer"
-        src="++resource++imio.esign/view_element.png"></a>
+        src="{src}"></a>
         """.format(  # noqa E501
+            src=icon_src("++resource++imio.esign/view_element.png", "eye"),
             dashboard_link=dashboard_link,
             dashboard_view=translate(_("View session in dashboard"), context=self.request),
         )

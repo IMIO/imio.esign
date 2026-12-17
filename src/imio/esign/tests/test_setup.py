@@ -39,6 +39,23 @@ class TestSetup(unittest.TestCase):
 
         self.assertIn(IImioEsignLayer, utils.registered_layers())
 
+        # --- icons: images on Plone 4, @@iconresolver names on Plone 6 (plone6 profile) ---
+        action = self.portal.portal_actions.object_buttons.add_to_esign_session
+        configlet = self.portal.portal_controlpanel.getActionObject("Products/imio_esign_settings")
+        if PLONE_VERSION < 6:
+            self.assertEqual(action.icon_expr, "string:$portal_url/++resource++imio.esign/add_to_esign_session.png")
+            self.assertEqual(configlet.getIconExpression(),
+                             "string:${portal_url}/++resource++imio.esign/parapheo.svg")
+            self.assertIsNone(api.portal.get_registry_record("plone.icon.imio.esign-parapheo", default=None))
+        else:
+            self.assertEqual(action.icon_expr, "string:imio.esign-add_to_esign_session")
+            self.assertEqual(configlet.getIconExpression(), "string:imio.esign-parapheo")
+            self.assertEqual(configlet.getPermissions(), ("Plone Site Setup: Site", ))
+            icons = self.portal.restrictedTraverse("@@iconresolver")
+            self.assertTrue(icons.tag("imio.esign-parapheo").startswith("<svg"))
+            self.assertIn("++plone++imio.esign/add_to_esign_session.png",
+                          icons.tag("imio.esign-add_to_esign_session"))
+
 
 class TestUninstall(unittest.TestCase):
     """Test that imio.esign uninstalls cleanly."""

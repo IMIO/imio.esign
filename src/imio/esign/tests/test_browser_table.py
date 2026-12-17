@@ -2,6 +2,7 @@
 
 from imio.esign import PLONE_VERSION
 from imio.esign.browser.table import icon
+from imio.esign.browser.table import icon_src
 from imio.esign.browser.table import SignersColumn
 from imio.esign.config import set_esign_registry_enforce_signers_order
 from imio.esign.tests.base import BaseEsignTest
@@ -33,3 +34,16 @@ class TestSignersColumn(BaseEsignTest):
         else:
             self.assertTrue(res.startswith(u"<span class='help' title='Info &lt;b&gt;'><svg"))
         self.assertNotIn(u"title=", icon("far fa-question-circle", "question-circle").split(u">")[0])
+
+    def test_icon_src(self):
+        """The image on Plone 4, the @@iconresolver icon URL on Plone 6."""
+        seal = icon_src("++resource++imio.esign/seal.png", "patch-check")
+        parapheo = icon_src("/++resource++imio.esign/parapheo.svg", "imio.esign-parapheo")
+        if PLONE_VERSION < 6:
+            self.assertEqual(seal, "++resource++imio.esign/seal.png")
+            self.assertEqual(parapheo, "/++resource++imio.esign/parapheo.svg")
+        else:
+            portal_url = self.portal.absolute_url()
+            self.assertEqual(seal, portal_url + "/++plone++bootstrap-icons/patch-check.svg")
+            # registered by the plone6 profile
+            self.assertEqual(parapheo, portal_url + "/++plone++imio.esign/parapheo.svg")

@@ -20,6 +20,8 @@ Changelog
 - Fixed on Plone 6: the signing users email content rendering, the portal from address (registry),
   the session info icon (`site_url`) and the line breaks of the files descriptions.
   [chris-adam]
+- Replaced the image icons with `@@iconresolver` icons on Plone 6 (`plone6` profile), removed 4 unused images.
+  [chris-adam]
 
 
 1.0.6 (2026-11-26)

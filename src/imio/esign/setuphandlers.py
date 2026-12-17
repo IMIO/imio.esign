@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+from imio.esign import PLONE_VERSION
 from imio.esign.audit import LOG_ID
 from imio.esign.config import get_esign_registry_parapheo_url
 from imio.esign.config import get_esign_registry_signing_users_email_content
@@ -15,8 +16,9 @@ from zope.interface import implementer
 @implementer(INonInstallable)
 class HiddenProfiles(object):
     def getNonInstallableProfiles(self):
-        """Hide uninstall profile from site-creation and quickinstaller."""
+        """Hide the plone6 and uninstall profiles from site-creation and quickinstaller."""
         return [
+            "imio.esign:plone6",
             "imio.esign:uninstall",
         ]
 
@@ -35,6 +37,8 @@ def post_install(context):
     if not get_esign_registry_signing_users_email_content():
         set_esign_registry_signing_users_email_content(SIGNERS_EMAIL_CONTENT)
     configure_fpaudit()
+    if PLONE_VERSION >= 6:
+        context.runAllImportStepsFromProfile("profile-imio.esign:plone6")
 
 
 def configure_fpaudit():

@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<object name="portal_actions" meta_type="Plone Actions Tool">
+ <object name="object_buttons" meta_type="CMF Action Category">
+  <object name="add_to_esign_session" meta_type="CMF Action">
+   <property name="icon_expr">string:imio.esign-add_to_esign_session</property>
+  </object>
+  <object name="remove_from_esign_session" meta_type="CMF Action">
+   <property name="icon_expr">string:imio.esign-remove_from_esign_session</property>
+  </object>
+  <object name="remove_item_from_esign_session" meta_type="CMF Action">
+   <property name="icon_expr">string:imio.esign-remove_item_from_esign_session</property>
+  </object>
+ </object>
+</object>

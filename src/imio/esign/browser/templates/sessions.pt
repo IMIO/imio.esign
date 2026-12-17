@@ -9,7 +9,7 @@
 
 <metal:custom_title fill-slot="content-title">
     <h1 class="documentFirstHeading parapheo">
-      <img width="24" height="24" tal:attributes="src python: view.portal_url + '/++resource++imio.esign/parapheo.svg'" />
+      <img width="24" height="24" tal:attributes="src python:modules['imio.esign.browser.table'].icon_src(view.portal_url + '/++resource++imio.esign/parapheo.svg', 'imio.esign-parapheo')" />
       <span i18n:translate="">List of electronic signing sessions</span>
     </h1>
 </metal:custom_title>

@@ -1,6 +1,7 @@
 <configure
     xmlns="http://namespaces.zope.org/zope"
     xmlns:genericsetup="http://namespaces.zope.org/genericsetup"
+    xmlns:zcml="http://namespaces.zope.org/zcml"
     i18n_domain="imio.esign">
 
   <genericsetup:registerProfile
@@ -10,6 +11,16 @@
       description="Installs the imio.esign add-on."
       provides="Products.GenericSetup.interfaces.EXTENSION"
       post_handler=".setuphandlers.post_install"
+      />
+
+  <!-- Plone 6 only, applied by the default profile post_install -->
+  <genericsetup:registerProfile
+      zcml:condition="have plone-60"
+      name="plone6"
+      title="imio.esign (Plone 6)"
+      directory="profiles/plone6"
+      description="Plone 6 icons of the imio.esign add-on."
+      provides="Products.GenericSetup.interfaces.EXTENSION"
       />
 
   <genericsetup:registerProfile

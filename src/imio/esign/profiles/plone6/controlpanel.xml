@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<object name="portal_controlpanel" xmlns:i18n="http://xml.zope.org/namespaces/i18n"
+    i18n:domain="imio.esign">
+  <!-- the configlet of the default profile, with an @@iconresolver icon -->
+  <configlet
+      i18n:attributes="title"
+      title="Imio Esign Settings"
+      action_id="imio_esign_settings"
+      appId="imio_esign_settings"
+      category="Products"
+      condition_expr=""
+      icon_expr="string:imio.esign-parapheo"
+      url_expr="string:${portal_url}/@@imio_esign_settings"
+      visible="True">
+    <permission>Plone Site Setup: Site</permission>
+  </configlet>
+</object>

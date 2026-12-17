@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<registry>
+  <record name="plone.icon.imio.esign-parapheo">
+    <field type="plone.registry.field.TextLine">
+      <title>Paraphéo</title>
+    </field>
+    <value key="resource">++plone++imio.esign/parapheo.svg</value>
+  </record>
+  <record name="plone.icon.imio.esign-add_to_esign_session">
+    <field type="plone.registry.field.TextLine">
+      <title>Add to esign session</title>
+    </field>
+    <value key="resource">++plone++imio.esign/add_to_esign_session.png</value>
+  </record>
+  <record name="plone.icon.imio.esign-remove_from_esign_session">
+    <field type="plone.registry.field.TextLine">
+      <title>Remove from esign session</title>
+    </field>
+    <value key="resource">++plone++imio.esign/remove_from_esign_session.png</value>
+  </record>
+  <record name="plone.icon.imio.esign-remove_item_from_esign_session">
+    <field type="plone.registry.field.TextLine">
+      <title>Remove item from esign session</title>
+    </field>
+    <value key="resource">++plone++imio.esign/remove_item_from_esign_session.png</value>
+  </record>
+</registry>

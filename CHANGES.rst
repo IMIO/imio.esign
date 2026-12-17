@@ -22,6 +22,8 @@ Changelog
   [chris-adam]
 - Replaced the image icons with `@@iconresolver` icons on Plone 6 (`plone6` profile), removed 4 unused images.
   [chris-adam]
+- Completed the uninstall profile: actions, configlet, registry records and audit log entry are removed.
+  [chris-adam]
 
 
 1.0.6 (2026-11-26)

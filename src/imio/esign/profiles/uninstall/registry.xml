@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<registry>
+  <records interface="imio.esign.browser.settings.IImioEsignSettings" prefix="imio.esign" remove="True" />
+  <!-- Plone 6 icons (plone6 profile) -->
+  <record name="plone.icon.imio.esign-parapheo" remove="True" />
+  <record name="plone.icon.imio.esign-add_to_esign_session" remove="True" />
+  <record name="plone.icon.imio.esign-remove_from_esign_session" remove="True" />
+  <record name="plone.icon.imio.esign-remove_item_from_esign_session" remove="True" />
+</registry>

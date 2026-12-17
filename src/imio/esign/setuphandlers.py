@@ -52,5 +52,10 @@ def configure_fpaudit():
 
 
 def uninstall(context):
-    """Uninstall script"""
-    # Do something at the end of the uninstallation of this package.
+    """Remove the esign audit log entry of imio.fpaudit."""
+    # the "plone.restapi: Use REST API" roles of rolemap.xml are kept:
+    # restoring the plone.restapi default would give the REST API back to Anonymous
+    registry = getUtility(IRegistry)
+    entries = registry.get("imio.fpaudit.settings.log_entries")
+    if entries:
+        registry["imio.fpaudit.settings.log_entries"] = [e for e in entries if e.get("log_id") != LOG_ID]

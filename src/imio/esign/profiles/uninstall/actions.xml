@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<object name="portal_actions" meta_type="Plone Actions Tool">
+ <object name="object_buttons" meta_type="CMF Action Category">
+  <object name="add_to_esign_session" remove="True" />
+  <object name="remove_from_esign_session" remove="True" />
+  <object name="remove_item_from_esign_session" remove="True" />
+ </object>
+ <object name="portal_tabs" meta_type="CMF Action Category">
+  <object name="parapheo" remove="True" />
+ </object>
+</object>

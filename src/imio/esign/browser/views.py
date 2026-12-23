@@ -36,6 +36,7 @@ from imio.helpers.security import separate_fullname
 from imio.prettylink.interfaces import IPrettyLink
 from imio.pyutils.utils import safe_encode
 from imio.pyutils.utils import shortuid_decode_id
+from itertools import groupby
 from plone import api
 from plone.app.layout.viewlets import ViewletBase
 from Products.CMFCore.utils import getToolByName
@@ -122,6 +123,22 @@ class SessionFilesMixin(object):
                 files.append((ctx, obj))
         return files
 
+    def group_files_by_context(self, files):
+        """Group the (context, file) pairs so the context is only displayed once,
+        files of a same context follow each other in a session, see add_files_to_session.
+        "start" is the number of the first file of the group in the session."""
+        groups = []
+        start = 1
+        for _context_uid, pairs in groupby(files, key=lambda pair: pair[0].UID()):
+            pairs = list(pairs)
+            groups.append({
+                "context": pairs[0][0],
+                "files": [pair[1] for pair in pairs],
+                "start": start,
+            })
+            start += len(pairs)
+        return groups
+
     def _get_file_link_descr(self, ctx, obj):
         descr = obj.Description().strip()
         if descr:
@@ -131,12 +148,17 @@ class SessionFilesMixin(object):
             descr = u"<div class='discreet'>{0}</div>".format(safe_unicode(descr))
         return descr
 
+    def get_context_link(self, ctx):
+        """Link to the context, displayed once above its files."""
+        link = IPrettyLink(ctx)
+        link.target = "_blank"
+        return link.getLink()
+
     def get_file_link(self, ctx, obj):
-        descr = self._get_file_link_descr(ctx, obj)
-        ctx_link = IPrettyLink(ctx)
-        obj_link = IPrettyLink(obj)
-        ctx_link.target = obj_link.target = "_blank"
-        return ctx_link.getLink() + " / " + obj_link.getLink() + descr
+        """Link to the file, ctx is already displayed, see get_context_link."""
+        link = IPrettyLink(obj)
+        link.target = "_blank"
+        return link.getLink() + self._get_file_link_descr(ctx, obj)
 
 
 class SessionFilesView(SessionFilesMixin, BrowserView):

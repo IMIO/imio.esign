@@ -4,7 +4,13 @@ Changelog
 1.1.3 (unreleased)
 ------------------
 
-- Nothing changed yet.
+- In the `Files` column of the `@@parapheo` view and in the recreate session form,
+  group files by context: the context is displayed once above its numbered files
+  instead of being repeated for every file.
+  Added `SessionFilesMixin.group_files_by_context` and
+  `SessionFilesMixin.get_context_link`, `SessionFilesMixin.get_file_link` only
+  returns the link to the file now.
+  [gbastien]
 
 
 1.1.2 (2026-12-10)

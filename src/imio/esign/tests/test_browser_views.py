@@ -953,3 +953,35 @@ class TestSessionsListingView(BaseEsignTest):
         annex.setDescription("")
         result = view(0)
         self.assertNotIn(u"discreet", result)
+
+    def test_session_files_grouped_by_context(self):
+        """The context is displayed once above its files, numbering continues across contexts."""
+        folder1 = self.portal["folder1"]
+        signers = [("user1", "user1@sign.com", "User 1", "Position 1")]
+        # session 0 already contains annex0 of folder0
+        add_files_to_session(
+            signers,
+            [annex.UID() for annex in (folder1["annex1"], self.folder["annex2"], folder1["annex3"])],
+            session_id=0)
+        view = self.portal.restrictedTraverse("@@esign-session-files")
+        result = view(0)
+        self.assertEqual(
+            [(group["context"], group["files"], group["start"])
+             for group in view.group_files_by_context(view.files)],
+            [(self.folder, [self.folder["annex0"], self.folder["annex2"]], 1),
+             (folder1, [folder1["annex1"], folder1["annex3"]], 3)])
+        self.assertEqual(result.count("href='http://nohost/plone/folder0'"), 1)
+        self.assertEqual(result.count("href='http://nohost/plone/folder1'"), 1)
+        self.assertEqual(result.count("<li>"), 4)
+        # numbering
+        self.assertEqual(result.count('<ol start="1">'), 1)
+        self.assertEqual(result.count('<ol start="3">'), 1)
+        # odd/even is by context
+        self.assertEqual(result.count("session-files-context odd"), 1)
+        self.assertEqual(result.count("session-files-context even"), 1)
+        # annotation info link, only for Zope admin, is displayed once by context
+        self.assertNotIn("@@session-annotation-info", result)
+        with patch("imio.esign.browser.actions.check_zope_admin", return_value=True):
+            self.assertEqual(view(0).count("@@session-annotation-info?context_uid="), 2)
+        # no file
+        self.assertEqual(view.group_files_by_context([]), [])
